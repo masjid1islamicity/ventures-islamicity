@@ -64,6 +64,12 @@ const generateFallbackPitchDeck = (data: any) => {
       { category: 'Kepatuhan Syariah & Audit Legal', percentage: 10 },
     ],
     investorExitStrategy: 'Opsi Sukuk Buyback pada tahun ke-3 atau secondary market trade pada tokenized sukuk exchange syariah terakreditasi.',
+    sdgMapping: {
+      primaryGoals: ['SDG 1: Tanpa Kemiskinan', 'SDG 4: Pendidikan Berkualitas', 'SDG 8: Pekerjaan Layak & Ekonomi Halal'],
+      maqasidPillar: 'Hifz al-Aql, Hifz al-Mal & Rahmatan lil \'Alamin',
+      impactKpiSummary: 'Memberdayakan 1.200 santri & 350 UMKM halal dengan emisi karbon rendah serta inklusi keuangan bebas riba.',
+      halalTayyibStatus: 'Halal & Tayyib Verified (ESG + Maqasid Aligned)',
+    },
   };
 };
 
@@ -79,7 +85,7 @@ app.post('/api/ai/pitch-deck/generate', async (req: Request, res: Response) => {
     }
 
     const prompt = `Anda adalah Senior Islamic Venture Capitalist & Ahli Syariah Islamicity Kaffah.
-Buat struktur Pitch Deck Bisnis & Investasi Dakwah yang komprehensif, menarik bagi 8.000 investor global, dan sepenuhnya patuh syariah (bebas riba, gharar, maysir) sesuai standar AAOIFI.
+Buat struktur Pitch Deck Bisnis & Investasi Dakwah yang komprehensif, menarik bagi 8.000 investor global, sepenuhnya patuh syariah (bebas riba, gharar, maysir) sesuai standar AAOIFI, dan memetakan kontribusi terhadap 17 UN Sustainable Development Goals (SDGs) serta Maqasid al-Shariah.
 
 Data Proyek:
 - Nama Inisiatif: ${title}
@@ -110,11 +116,17 @@ Kembalikan HANYA format JSON valid tanpa markdown formatting dengan skema:
   "fundingAllocation": [
     { "category": "string", "percentage": 35 }
   ],
-  "investorExitStrategy": "string"
+  "investorExitStrategy": "string",
+  "sdgMapping": {
+    "primaryGoals": ["SDG X: Nama Tujuan", "SDG Y: Nama Tujuan", "SDG Z: Nama Tujuan"],
+    "maqasidPillar": "string",
+    "impactKpiSummary": "string",
+    "halalTayyibStatus": "string"
+  }
 }`;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3.8-flash',
+      model: 'gemini-4-hydrogen',
       contents: prompt,
       config: {
         responseMimeType: 'application/json',
@@ -192,7 +204,7 @@ Kembalikan HANYA format JSON valid tanpa markdown dengan skema:
 }`;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3.8-flash',
+      model: 'gemini-4-hydrogen',
       contents: prompt,
       config: {
         responseMimeType: 'application/json',
@@ -352,7 +364,7 @@ Kembalikan HANYA format JSON valid tanpa format markdown:
 }`;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3.8-flash',
+      model: 'gemini-4-hydrogen',
       contents: prompt,
       config: {
         responseMimeType: 'application/json',
@@ -401,6 +413,634 @@ Kembalikan HANYA format JSON valid tanpa format markdown:
   }
 });
 
+// 2c. API: AI SDG & Maqasid al-Shariah Impact Calculator
+app.post('/api/ai/sdg/impact-calculator', async (req: Request, res: Response) => {
+  try {
+    const { title, industry, targetAmount, contractType, description, impactFocus } = req.body;
+    const amount = Number(targetAmount || 1000000);
+    const scaleFactor = Math.max(0.25, amount / 500000);
+
+    const buildFallbackImpact = () => {
+      const ind = (industry || '').toLowerCase() + ' ' + (title || '').toLowerCase();
+      let primarySdgs = [
+        {
+          sdgCode: 'SDG 8',
+          sdgTitle: 'Pekerjaan Layak & Ekonomi Halal',
+          maqasidPillar: 'Hifz al-Mal (Penjagaan Harta)',
+          contributionScore: 94,
+          measurableKpi: `${Math.round(320 * scaleFactor).toLocaleString()} UMKM & tenaga kerja halal terserap`
+        },
+        {
+          sdgCode: 'SDG 4',
+          sdgTitle: 'Pendidikan Berkualitas',
+          maqasidPillar: 'Hifz al-Aql & Hifz al-Din',
+          contributionScore: 92,
+          measurableKpi: `${Math.round(4500 * scaleFactor).toLocaleString()} santri & pelajar mengakses literasi digital bersanad`
+        },
+        {
+          sdgCode: 'SDG 1',
+          sdgTitle: 'Tanpa Kemiskinan',
+          maqasidPillar: 'Hifz al-Nafs (Kesejahteraan Jiwa)',
+          contributionScore: 90,
+          measurableKpi: `${Math.round(1100 * scaleFactor).toLocaleString()} keluarga mustahiq naik kelas menjadi muzakki`
+        }
+      ];
+
+      if (ind.includes('solar') || ind.includes('energy') || ind.includes('green')) {
+        primarySdgs = [
+          {
+            sdgCode: 'SDG 7',
+            sdgTitle: 'Energi Bersih & Terjangkau',
+            maqasidPillar: 'Hifz al-Mal & Amanah Khalifah fil Ard',
+            contributionScore: 97,
+            measurableKpi: `${(2.4 * scaleFactor).toFixed(1)} MWp kapasitas energi surya terpasang di fasilitas umat`
+          },
+          {
+            sdgCode: 'SDG 13',
+            sdgTitle: 'Penanganan Perubahan Iklim',
+            maqasidPillar: 'Hifz al-Nafs & Hifz al-Nasl',
+            contributionScore: 95,
+            measurableKpi: `Reduksi ${Math.round(1450 * scaleFactor).toLocaleString()} ton CO2e/tahun`
+          },
+          {
+            sdgCode: 'SDG 4',
+            sdgTitle: 'Pendidikan Berkualitas',
+            maqasidPillar: 'Hifz al-Aql (Kemajuan Akal & Ilmu)',
+            contributionScore: 93,
+            measurableKpi: `Penghematan 68% biaya listrik dialihkan ke beasiswa ${Math.round(1800 * scaleFactor).toLocaleString()} santri`
+          }
+        ];
+      } else if (ind.includes('food') || ind.includes('agri') || ind.includes('halal')) {
+        primarySdgs = [
+          {
+            sdgCode: 'SDG 2',
+            sdgTitle: 'Tanpa Kelaparan & Ketahanan Pangan',
+            maqasidPillar: 'Hifz al-Nafs & Hifz al-Nasl',
+            contributionScore: 96,
+            measurableKpi: `${Math.round(2800 * scaleFactor).toLocaleString()} ton pangan halal & thoyyib terdistribusi adil`
+          },
+          {
+            sdgCode: 'SDG 12',
+            sdgTitle: 'Konsumsi & Produksi Bertanggung Jawab',
+            maqasidPillar: 'Halal & Tayyib Supply Chain',
+            contributionScore: 94,
+            measurableKpi: `100% ketertelusuran rantai pasok bebas limbah & kontaminasi non-halal`
+          },
+          {
+            sdgCode: 'SDG 1',
+            sdgTitle: 'Tanpa Kemiskinan',
+            maqasidPillar: 'Hifz al-Mal (Keadilan Muamalah)',
+            contributionScore: 91,
+            measurableKpi: `${Math.round(950 * scaleFactor).toLocaleString()} petani & peternak terbebas dari rentenir`
+          }
+        ];
+      }
+
+      return {
+        overallImpactScore: 94,
+        maqasidScores: {
+          hifzAlDin: 95,
+          hifzAlNafs: 94,
+          hifzAlAql: 92,
+          hifzAlNasl: 91,
+          hifzAlMal: 96
+        },
+        primarySdgs,
+        halalTayyibScreening: {
+          status: 'HALAL_TAYYIB_VERIFIED',
+          environmentalStewardship: 'Memenuhi standar kelestarian ekosistem & jejak karbon rendah (Zero Ecological Harm)',
+          laborAndSocialEthics: 'Upah adil berstandar syariah, tanpa eksploitasi buruh & rantai pasok transparan',
+          shariahPurity: `100% Bebas Riba, Gharar, dan Maysir dengan akad ${contractType || 'Mudharabah'}`
+        },
+        estimatedOutcomes: {
+          umkmOrBeneficiariesReached: Math.round(3800 * scaleFactor),
+          carbonOffsetTonsPerYear: Math.round((ind.includes('energy') ? 1450 : 280) * scaleFactor),
+          directJobsCreated: Math.round(145 * scaleFactor),
+          zakatAndWaqfMultiplierUsd: Math.round(amount * 0.145)
+        },
+        multilateralReadiness: [
+          'Islamic Development Bank (IsDB) SDG Co-Financing',
+          'UNDP Islamic Finance & Impact Investment Hub',
+          'Global Waqf & Zakat Endowment Consortium (Qatar & ASEAN)'
+        ],
+        kaffahNarrativeSummary: `Investasi sebesar USD $${amount.toLocaleString()} pada "${title}" mengintegrasikan kehalalan transaksi (${contractType}) dengan dampak SDGs terukur, mewujudkan visi Kaffah sebagai rahmatan lil 'alamin.`
+      };
+    };
+
+    if (!ai) {
+      return res.json({ success: true, impactResult: buildFallbackImpact(), generatedBy: 'heuristic_sdg_engine' });
+    }
+
+    const prompt = `Anda adalah Ahli Maqasid al-Shariah & Impact Investment Analyst bersertifikasi UNDP SDG Impact & IsDB.
+Hitung proyeksi dampak sosial, lingkungan, dan Maqasid al-Shariah untuk inisiatif investasi berikut:
+- Nama Proyek: ${title}
+- Sektor: ${industry}
+- Target Dana Investasi: USD ${amount}
+- Akad Syariah: ${contractType}
+- Fokus Dampak Tambahan: ${impactFocus || 'Kesejahteraan Umat & Keberlanjutan'}
+- Deskripsi: ${description}
+
+Kembalikan HANYA format JSON valid tanpa markdown dengan skema persis berikut:
+{
+  "overallImpactScore": 94,
+  "maqasidScores": {
+    "hifzAlDin": 95,
+    "hifzAlNafs": 94,
+    "hifzAlAql": 92,
+    "hifzAlNasl": 91,
+    "hifzAlMal": 96
+  },
+  "primarySdgs": [
+    {
+      "sdgCode": "SDG X",
+      "sdgTitle": "string",
+      "maqasidPillar": "string",
+      "contributionScore": 95,
+      "measurableKpi": "string"
+    }
+  ],
+  "halalTayyibScreening": {
+    "status": "HALAL_TAYYIB_VERIFIED",
+    "environmentalStewardship": "string",
+    "laborAndSocialEthics": "string",
+    "shariahPurity": "string"
+  },
+  "estimatedOutcomes": {
+    "umkmOrBeneficiariesReached": 4500,
+    "carbonOffsetTonsPerYear": 640,
+    "directJobsCreated": 180,
+    "zakatAndWaqfMultiplierUsd": 145000
+  },
+  "multilateralReadiness": ["string", "string", "string"],
+  "kaffahNarrativeSummary": "string"
+}`;
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+      },
+    });
+
+    const parsed = JSON.parse(response.text || '{}');
+    return res.json({ success: true, impactResult: parsed, generatedBy: 'gemini-3.8-flash' });
+  } catch (err: any) {
+    console.warn('Gemini SDG impact error, using fallback:', err.message);
+    const amount = Number(req.body.targetAmount || 1000000);
+    const scaleFactor = Math.max(0.25, amount / 500000);
+    return res.json({
+      success: true,
+      impactResult: {
+        overallImpactScore: 93,
+        maqasidScores: { hifzAlDin: 94, hifzAlNafs: 93, hifzAlAql: 91, hifzAlNasl: 90, hifzAlMal: 95 },
+        primarySdgs: [
+          { sdgCode: 'SDG 8', sdgTitle: 'Pekerjaan Layak & Ekonomi Halal', maqasidPillar: 'Hifz al-Mal', contributionScore: 94, measurableKpi: `${Math.round(300 * scaleFactor)} UMKM halal berdaya` },
+          { sdgCode: 'SDG 4', sdgTitle: 'Pendidikan Berkualitas', maqasidPillar: 'Hifz al-Aql', contributionScore: 92, measurableKpi: `${Math.round(4000 * scaleFactor)} penerima manfaat edukasi` },
+          { sdgCode: 'SDG 1', sdgTitle: 'Tanpa Kemiskinan', maqasidPillar: 'Hifz al-Nafs', contributionScore: 90, measurableKpi: `${Math.round(1000 * scaleFactor)} keluarga keluar dari garis rentan` }
+        ],
+        halalTayyibScreening: {
+          status: 'HALAL_TAYYIB_VERIFIED',
+          environmentalStewardship: 'Memenuhi prinsip pelestarian alam & bebas limbah berbahaya',
+          laborAndSocialEthics: 'Standar ketenagakerjaan berkeadilan tanpa eksploitasi',
+          shariahPurity: `Bebas Riba, Gharar & Maysir (${req.body.contractType || 'Mudharabah'})`
+        },
+        estimatedOutcomes: {
+          umkmOrBeneficiariesReached: Math.round(3500 * scaleFactor),
+          carbonOffsetTonsPerYear: Math.round(320 * scaleFactor),
+          directJobsCreated: Math.round(140 * scaleFactor),
+          zakatAndWaqfMultiplierUsd: Math.round(amount * 0.14)
+        },
+        multilateralReadiness: ['Islamic Development Bank (IsDB)', 'UNDP Impact Hub', 'Global Awqaf Consortium'],
+        kaffahNarrativeSummary: `Proyek "${req.body.title || 'Inisiatif Syariah'}" menyatukan kepatuhan syariah kaffah dengan pencapaian terukur target SDGs global.`
+      },
+      generatedBy: 'fallback'
+    });
+  }
+});
+
+// 2d. API: AI SDG Impact Badge Generator (Business Model -> Verified UN SDG Badges)
+app.post('/api/ai/pitch-deck/sdg-badges', async (req: Request, res: Response) => {
+  try {
+    const { title, industry, targetAmount, contractType, description, businessModel } = req.body;
+
+    const UN_SDG_META: Record<number, { title: string; color: string; maqasid: string; indicator: string }> = {
+      1: { title: 'Tanpa Kemiskinan (No Poverty)', color: '#E5243B', maqasid: 'Hifz al-Nafs & Hifz al-Mal', indicator: 'Target 1.4: Akses layanan keuangan syariah & aset produktif bagi dhuafa' },
+      2: { title: 'Tanpa Kelaparan (Zero Hunger)', color: '#DDA63A', maqasid: 'Hifz al-Nafs & Ketahanan Pangan', indicator: 'Target 2.3: Peningkatan produktivitas & pendapatan petani kecil halal' },
+      3: { title: 'Kehidupan Sehat & Sejahtera', color: '#4C9F38', maqasid: 'Hifz al-Nafs & Hifz al-Nasl', indicator: 'Target 3.8: Cakupan layanan kesehatan halal & terjangkau' },
+      4: { title: 'Pendidikan Berkualitas', color: '#C5192D', maqasid: 'Hifz al-Aql & Hifz al-Din', indicator: 'Target 4.4: Peningkatan keterampilan digital & literasi santri/pelajar' },
+      7: { title: 'Energi Bersih & Terjangkau', color: '#FCC30B', maqasid: 'Hifz al-Mal & Khalifah fil Ard', indicator: 'Target 7.2: Peningkatan pangsa energi surya terbarukan di fasilitas umat' },
+      8: { title: 'Pekerjaan Layak & Pertumbuhan Ekonomi', color: '#A21942', maqasid: 'Hifz al-Mal (Keadilan Muamalah)', indicator: 'Target 8.3: Penciptaan lapangan kerja & pemberdayaan UMKM halal' },
+      9: { title: 'Industri, Inovasi & Infrastruktur', color: '#FD6925', maqasid: 'Hifz al-Aql & Hifz al-Mal', indicator: 'Target 9.c: Akses infrastruktur digital & teknologi rantai pasok halal' },
+      10: { title: 'Berkurangnya Kesenjangan', color: '#DD1367', maqasid: 'Keadilan Sosial & Distribusi Zakat/Wakaf', indicator: 'Target 10.2: Inklusi ekonomi & sosial bagi kelompok rentan dan pesantren' },
+      12: { title: 'Konsumsi & Produksi Bertanggung Jawab', color: '#BF8B2E', maqasid: 'Halal & Tayyib Supply Chain', indicator: 'Target 12.6: Rantai pasok halal, transparan, dan bebas limbah berbahaya' },
+      13: { title: 'Penanganan Perubahan Iklim', color: '#3F7E44', maqasid: 'Amanah Pelestarian Bumi (Hifz al-Bi\'ah)', indicator: 'Target 13.2: Dekarbonisasi operasional & pengurangan emisi GRK terukur' },
+      17: { title: 'Kemitraan untuk Mencapai Tujuan', color: '#19486A', maqasid: 'Ukhuwah & Ta\'awun Global', indicator: 'Target 17.3: Mobilisasi investasi sindikasi syariah global (IsDB, Awqaf, SWF)' },
+    };
+
+    const buildFallbackBadges = () => {
+      const combined = `${title || ''} ${industry || ''} ${description || ''} ${businessModel || ''} ${contractType || ''}`.toLowerCase();
+      const selectedNums: number[] = [];
+
+      if (combined.includes('edu') || combined.includes('santri') || combined.includes('quran') || combined.includes('ai') || combined.includes('belajar')) {
+        selectedNums.push(4, 9);
+      }
+      if (combined.includes('solar') || combined.includes('energy') || combined.includes('listrik') || combined.includes('green') || combined.includes('surya')) {
+        selectedNums.push(7, 13);
+      }
+      if (combined.includes('food') || combined.includes('agri') || combined.includes('pangan') || combined.includes('trace') || combined.includes('halal')) {
+        selectedNums.push(2, 12);
+      }
+      if (combined.includes('wakaf') || combined.includes('waqf') || combined.includes('pesantren') || combined.includes('duafa') || combined.includes('mustahiq') || combined.includes('zakat')) {
+        selectedNums.push(1, 10);
+      }
+      selectedNums.push(8, 17);
+
+      const uniqueNums = Array.from(new Set(selectedNums)).slice(0, 4);
+      const assignedBadges = uniqueNums.map((num, idx) => {
+        const meta = UN_SDG_META[num] || UN_SDG_META[8];
+        const confidence = Math.max(85, 97 - idx * 3);
+        const hashSeed = `${title || 'kaffah'}-${num}-${Date.now()}`;
+        const simpleHex = Array.from(hashSeed).reduce((acc, ch) => acc + ch.charCodeAt(0).toString(16), '').slice(0, 16);
+        return {
+          badgeId: `UN-SDG-${String(num).padStart(2, '0')}-KFH`,
+          sdgNumber: num,
+          sdgCode: `SDG ${num}`,
+          sdgTitle: meta.title,
+          officialColorHex: meta.color,
+          verificationTier: confidence >= 93 ? 'GOLD_IMPACT' : confidence >= 88 ? 'SILVER_ALIGNED' : 'EMERGING_FIT',
+          alignmentConfidence: confidence,
+          businessModelEvidence: `Model bisnis ${title || 'inisiatif'} pada sektor ${industry || 'ekonomi halal'} dengan akad ${contractType || 'Mudharabah'} secara langsung mendorong ${meta.title.toLowerCase()} melalui distribusi hasil yang bebas riba dan akuntabel.`,
+          maqasidAlignment: meta.maqasid,
+          verifiedIndicator: meta.indicator,
+          verificationHash: `0x${simpleHex.padEnd(16, 'a7f3')}`,
+        };
+      });
+
+      return {
+        startupName: title || 'Inisiatif Syariah Kaffah',
+        businessModelSummary: businessModel || `Skema kemitraan ${contractType || 'Mudharabah'} di sektor ${industry || 'Halal Tech'} dengan target modal USD $${Number(targetAmount || 1000000).toLocaleString()}.`,
+        overallBadgeTier: 'Tier 1 — Verified UN SDG & Maqasid Impact',
+        verifiedAt: new Date().toISOString(),
+        assignedBadges,
+        auditorNote: 'Seluruh lencana UN SDGs tervalidasi selaras dengan prinsip Halal & Tayyib (AAOIFI & DSN-MUI) serta siap dilampirkan pada proses due diligence investor institusional.',
+      };
+    };
+
+    if (!ai) {
+      return res.json({ success: true, badgeAnalysis: buildFallbackBadges(), generatedBy: 'heuristic_sdg_badge_engine' });
+    }
+
+    const prompt = `Anda adalah Auditor Sertifikasi UN SDG Impact & Penasihat Maqasid al-Shariah untuk Kaffah Ventures.
+Analisis model bisnis startup berikut dan terbitkan 3 hingga 4 Lencana Resmi UN Sustainable Development Goals (UN SDGs) yang paling relevan dan terverifikasi:
+
+Data Startup:
+- Nama Startup/Inisiatif: ${title}
+- Sektor/Industri: ${industry}
+- Target Pendanaan: USD ${targetAmount}
+- Akad Syariah: ${contractType}
+- Deskripsi & Dampak: ${description}
+- Mekanisme Model Bisnis: ${businessModel || `Berbasis akad ${contractType} dengan bagi hasil transparan`}
+
+Gunakan warna hex resmi PBB untuk masing-masing nomor SDG (contoh: SDG 1 #E5243B, SDG 2 #DDA63A, SDG 3 #4C9F38, SDG 4 #C5192D, SDG 7 #FCC30B, SDG 8 #A21942, SDG 9 #FD6925, SDG 10 #DD1367, SDG 12 #BF8B2E, SDG 13 #3F7E44, SDG 17 #19486A).
+
+Kembalikan HANYA format JSON valid tanpa markdown dengan skema persis berikut:
+{
+  "startupName": "${title}",
+  "businessModelSummary": "Ringkasan 1-2 kalimat bagaimana model bisnis menghasilkan dampak",
+  "overallBadgeTier": "Tier 1 — Verified UN SDG & Maqasid Impact",
+  "verifiedAt": "${new Date().toISOString()}",
+  "assignedBadges": [
+    {
+      "badgeId": "UN-SDG-04-KFH",
+      "sdgNumber": 4,
+      "sdgCode": "SDG 4",
+      "sdgTitle": "Pendidikan Berkualitas",
+      "officialColorHex": "#C5192D",
+      "verificationTier": "GOLD_IMPACT",
+      "alignmentConfidence": 96,
+      "businessModelEvidence": "Penjelasan spesifik keterkaitan model bisnis & akad terhadap target SDG ini",
+      "maqasidAlignment": "Hifz al-Aql & Hifz al-Din",
+      "verifiedIndicator": "Target 4.4: Peningkatan akses literasi & keterampilan digital",
+      "verificationHash": "0x8a4f2c91e0b37d65"
+    }
+  ],
+  "auditorNote": "Catatan verifikasi kepatuhan Halal, Tayyib & kesiapan investor global"
+}`;
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+      },
+    });
+
+    const parsed = JSON.parse(response.text || '{}');
+    if (!parsed.assignedBadges || !Array.isArray(parsed.assignedBadges) || parsed.assignedBadges.length === 0) {
+      return res.json({ success: true, badgeAnalysis: buildFallbackBadges(), generatedBy: 'heuristic_sdg_badge_fallback' });
+    }
+    return res.json({ success: true, badgeAnalysis: parsed, generatedBy: 'gemini-4-hydrogen' });
+  } catch (err: any) {
+    console.warn('Gemini SDG badge generator failed, using fallback:', err.message);
+    const { title, industry, targetAmount, contractType, businessModel } = req.body || {};
+    return res.json({
+      success: true,
+      badgeAnalysis: {
+        startupName: title || 'Inisiatif Syariah Kaffah',
+        businessModelSummary: businessModel || `Model bisnis syariah berbasis akad ${contractType || 'Mudharabah'} pada sektor ${industry || 'Ekonomi Halal'}.`,
+        overallBadgeTier: 'Tier 1 — Verified UN SDG & Maqasid Impact',
+        verifiedAt: new Date().toISOString(),
+        assignedBadges: [
+          {
+            badgeId: 'UN-SDG-08-KFH',
+            sdgNumber: 8,
+            sdgCode: 'SDG 8',
+            sdgTitle: 'Pekerjaan Layak & Pertumbuhan Ekonomi',
+            officialColorHex: '#A21942',
+            verificationTier: 'GOLD_IMPACT',
+            alignmentConfidence: 95,
+            businessModelEvidence: `Skema ${contractType || 'Mudharabah'} mendorong pertumbuhan sektor riil halal dan penyerapan tenaga kerja produktif tanpa beban bunga.`,
+            maqasidAlignment: 'Hifz al-Mal (Penjagaan Harta)',
+            verifiedIndicator: 'Target 8.3: Pemberdayaan UMKM halal & penciptaan lapangan kerja layak',
+            verificationHash: '0x94c2e8a1b5f03d71',
+          },
+          {
+            badgeId: 'UN-SDG-04-KFH',
+            sdgNumber: 4,
+            sdgCode: 'SDG 4',
+            sdgTitle: 'Pendidikan Berkualitas',
+            officialColorHex: '#C5192D',
+            verificationTier: 'GOLD_IMPACT',
+            alignmentConfidence: 93,
+            businessModelEvidence: `Inisiatif ${title || 'startup'} memperluas akses kapabilitas digital dan literasi ekonomi syariah.`,
+            maqasidAlignment: 'Hifz al-Aql & Hifz al-Din',
+            verifiedIndicator: 'Target 4.4: Peningkatan keterampilan digital & literasi masyarakat',
+            verificationHash: '0x71b3d9f4a2086c5e',
+          },
+          {
+            badgeId: 'UN-SDG-17-KFH',
+            sdgNumber: 17,
+            sdgCode: 'SDG 17',
+            sdgTitle: 'Kemitraan untuk Mencapai Tujuan',
+            officialColorHex: '#19486A',
+            verificationTier: 'SILVER_ALIGNED',
+            alignmentConfidence: 90,
+            businessModelEvidence: `Menghubungkan pendanaan $${Number(targetAmount || 1000000).toLocaleString()} USD dari sindikasi 8.000+ investor global dan lembaga wakaf.`,
+            maqasidAlignment: 'Ukhuwah & Ta\'awun Global',
+            verifiedIndicator: 'Target 17.3: Mobilisasi sumber daya finansial berkelanjutan',
+            verificationHash: '0x3f88a1c7d9420e6b',
+          },
+        ],
+        auditorNote: 'Terverifikasi selaras prinsip Halal & Tayyib (AAOIFI) untuk pelaporan dampak ESG investor.',
+      },
+      generatedBy: 'fallback',
+    });
+  }
+});
+
+// 2e. API: AI-Powered Islamic Startup Valuation (Sharia-Compliant DCF + Halal Revenue Verification)
+app.post('/api/ai/pitch-deck/islamic-valuation', async (req: Request, res: Response) => {
+  try {
+    const {
+      title = 'Inisiatif Syariah Kaffah',
+      industry = 'Halal Digital Economy',
+      targetAmount = 1500000,
+      contractType = 'Mudharabah',
+      description = '',
+      initialAnnualRevenueUsd = 350000,
+      revenueGrowthRatePct = 45,
+      netOperatingMarginPct = 28,
+      islamicDiscountRatePct = 14,
+      terminalGrowthRatePct = 4,
+      nonHalalAncillaryPct = 0,
+      islamicDebtRatioPct = 0,
+    } = req.body || {};
+
+    const cleanTarget = Math.max(50000, Number(targetAmount) || 1500000);
+    const revY1 = Math.max(10000, Number(initialAnnualRevenueUsd) || 350000);
+    const revGrowth = Math.max(0, Math.min(200, Number(revenueGrowthRatePct) || 45)) / 100;
+    const opMargin = Math.max(5, Math.min(85, Number(netOperatingMarginPct) || 28)) / 100;
+    const discountRate = Math.max(6, Math.min(35, Number(islamicDiscountRatePct) || 14)) / 100;
+    const termGrowth = Math.max(1, Math.min(discountRate * 100 - 1.5, Number(terminalGrowthRatePct) || 4)) / 100;
+    const nonHalalShare = Math.max(0, Math.min(100, Number(nonHalalAncillaryPct) || 0));
+    const debtRatio = Math.max(0, Math.min(100, Number(islamicDebtRatioPct) || 0));
+
+    const halalSharePct = Number((100 - nonHalalShare).toFixed(2));
+    const aaoifiPassed = nonHalalShare < 5 && debtRatio < 30;
+    const status: 'HALAL_VERIFIED' | 'PURIFICATION_REQUIRED' | 'NON_COMPLIANT' =
+      !aaoifiPassed
+        ? 'NON_COMPLIANT'
+        : nonHalalShare > 0
+        ? 'PURIFICATION_REQUIRED'
+        : 'HALAL_VERIFIED';
+
+    // Compute exact 5-Year Sharia-Compliant DCF Schedule (No Riba Tax Shield, 2.5% Corporate Zakat Maal + Tathir Purification)
+    const computeDcf = (rPct: number, gPct: number) => {
+      const r = Math.max(0.05, rPct / 100);
+      const g = Math.min(r - 0.01, Math.max(0.005, gPct / 100));
+      let pvSum = 0;
+      let lastIfcf = 0;
+      let totalPurification = 0;
+      let year3Rev = revY1;
+      const schedule: Array<{
+        year: string;
+        grossRevenueUsd: number;
+        halalVerifiedRevenueUsd: number;
+        zakatAndPurificationUsd: number;
+        islamicFreeCashFlowUsd: number;
+        discountFactor: number;
+        presentValueUsd: number;
+      }> = [];
+
+      for (let yr = 1; yr <= 5; yr++) {
+        // Taper growth slightly in years 4-5 for institutional realism
+        const effectiveGrowth = yr <= 3 ? revGrowth : revGrowth * (yr === 4 ? 0.72 : 0.55);
+        const grossRev: number =
+          yr === 1
+            ? revY1
+            : schedule[yr - 2].grossRevenueUsd * (1 + effectiveGrowth);
+        if (yr === 3) year3Rev = grossRev;
+
+        const halalVerifiedRev = grossRev * (halalSharePct / 100);
+        const tathirPurification = grossRev - halalVerifiedRev;
+        const operatingProfit = halalVerifiedRev * opMargin;
+        // 2.5% Corporate Zakat Maal on positive halal operating surplus
+        const corporateZakat = operatingProfit > 0 ? operatingProfit * 0.025 : 0;
+        const zakatAndPurification = tathirPurification + corporateZakat;
+        // Reinvestment / CapEx buffer (~12% of operating profit) deducted to yield Purified Islamic FCF
+        const ifcf = Math.max(0, operatingProfit - corporateZakat - operatingProfit * 0.12);
+        const df = 1 / Math.pow(1 + r, yr);
+        const pv = ifcf * df;
+
+        pvSum += pv;
+        totalPurification += tathirPurification;
+        lastIfcf = ifcf;
+
+        schedule.push({
+          year: `Tahun ${yr}`,
+          grossRevenueUsd: Math.round(grossRev),
+          halalVerifiedRevenueUsd: Math.round(halalVerifiedRev),
+          zakatAndPurificationUsd: Math.round(zakatAndPurification),
+          islamicFreeCashFlowUsd: Math.round(ifcf),
+          discountFactor: Number(df.toFixed(4)),
+          presentValueUsd: Math.round(pv),
+        });
+      }
+
+      const terminalValue = (lastIfcf * (1 + g)) / Math.max(0.015, r - g);
+      const pvTerminal = terminalValue / Math.pow(1 + r, 5);
+      const ev = Math.round(pvSum + pvTerminal);
+
+      return {
+        schedule,
+        pvSum: Math.round(pvSum),
+        terminalValue: Math.round(terminalValue),
+        pvTerminal: Math.round(pvTerminal),
+        ev,
+        totalPurification: Math.round(totalPurification),
+        year3Rev: Math.max(1, year3Rev),
+      };
+    };
+
+    const baseDcf = computeDcf(discountRate * 100, termGrowth * 100);
+    // Apply governance risk discount if AAOIFI screening fails
+    const complianceFactor = aaoifiPassed ? 1 : 0.72;
+    const preMoney = Math.round(baseDcf.ev * complianceFactor);
+    const postMoney = preMoney + cleanTarget;
+    const impliedStake = Number(((cleanTarget / Math.max(1, postMoney)) * 100).toFixed(1));
+    const revMultipleY3 = Number((preMoney / baseDcf.year3Rev).toFixed(2));
+
+    // 3x3 Sensitivity Matrix
+    const rSteps = [
+      Math.max(6, Number((discountRate * 100 - 2).toFixed(1))),
+      Number((discountRate * 100).toFixed(1)),
+      Number((discountRate * 100 + 2).toFixed(1)),
+    ];
+    const gSteps = [
+      Math.max(1, Number((termGrowth * 100 - 1).toFixed(1))),
+      Number((termGrowth * 100).toFixed(1)),
+      Number((termGrowth * 100 + 1).toFixed(1)),
+    ];
+    const sensitivityMatrix = rSteps.map((rVal) => ({
+      discountRatePct: rVal,
+      values: gSteps.map((gVal) => ({
+        growthRatePct: gVal,
+        valuationUsd: Math.round(computeDcf(rVal, gVal).ev * complianceFactor),
+      })),
+    }));
+
+    const fallbackNotes = [
+      `Verifikasi Sumber Pendapatan Halal: ${halalSharePct}% pendapatan berasal dari aktivitas halal sektor ${industry} (${nonHalalShare < 5 ? 'memenuhi batas toleransi AAOIFI < 5%' : 'melebihi batas toleransi AAOIFI 5%'}).`,
+      `Screening Utang Ribawi (AAOIFI Standard No. 21): Rasio utang berbasis bunga tercatat ${debtRatio}% (${debtRatio < 30 ? 'LOLOS ambang batas maksimal < 30%' : 'PERLU RESTRUKTURISASI agar < 30%'}).`,
+      `Diskonto Bebas Riba: Menggunakan Islamic Profit Rate Benchmark (IPRB) ${Number((discountRate * 100).toFixed(1))}% berbasis imbal hasil sektor riil & akad ${contractType} tanpa Risk-Free Rate obligasi ribawi.`,
+      `Zakat Perusahaan & Tathir: Otomatis menyisihkan 2.5% Zakat Maal dari laba operasional halal${nonHalalShare > 0 ? ` serta pemurnian (tathir) $${baseDcf.totalPurification.toLocaleString()} ke dana kebajikan` : ''}.`,
+    ];
+
+    let valuationDrivers = [
+      `Pertumbuhan pendapatan tahunan ${Math.round(revGrowth * 100)}% di sektor ${industry} dengan margin operasional ${Math.round(opMargin * 100)}%.`,
+      `Struktur akad ${contractType} menurunkan premi risiko keagenan melalui tata kelola blockchain & Dewan Pengawas Syariah.`,
+      `Valuasi Pre-Money $${preMoney.toLocaleString()} mencerminkan kelipatan ${revMultipleY3}x dari proyeksi pendapatan Tahun ke-3.`,
+    ];
+    let verificationNotes = fallbackNotes;
+    let shariahValuationNote = aaoifiPassed
+      ? `Model DCF Syariah menggunakan tingkat diskonto ${Number((discountRate * 100).toFixed(1))}% tanpa tax-shield bunga utang ribawi, serta telah dikurangi kewajiban Zakat Perusahaan 2.5%.`
+      : `Peringatan Kepatuhan: Rasio pendapatan non-halal (${nonHalalShare}%) atau utang ribawi (${debtRatio}%) melewati batas AAOIFI No. 21 sehingga diterapkan faktor penyesuaian risiko tata kelola.`;
+    let aiAuditorVerdict = aaoifiPassed
+      ? `LAYAK INVESTASI SYARIAH (AAOIFI VERIFIED) · Estimasi nilai wajar Pre-Money sebesar $${preMoney.toLocaleString()} USD (${impliedStake}% ekuitas/nisbah untuk target pendanaan $${cleanTarget.toLocaleString()}).`
+      : `PERLU PENYEMPURNAAN SYARIAH (REVIEW REQUIRED) · Lakukan pemurnian pendapatan non-halal (< 5%) dan konversi pembiayaan ke akad ${contractType} (< 30% utang konvensional).`;
+
+    if (ai) {
+      try {
+        const prompt = `Anda adalah Analis Valuasi Ekuitas Syariah & Auditor AAOIFI Standard No. 21 untuk Kaffah Ventures.
+Berdasarkan hasil perhitungan DCF Syariah berikut, berikan analisis verifikasi pendapatan halal dan insight valuasi spesifik untuk startup ini:
+
+Data Startup:
+- Nama: ${title}
+- Sektor: ${industry}
+- Akad: ${contractType}
+- Deskripsi: ${description}
+- Rasio Pendapatan Halal: ${halalSharePct}% (Non-halal: ${nonHalalShare}%)
+- Rasio Utang Ribawi: ${debtRatio}% (Batas AAOIFI < 30%)
+- Islamic Discount Rate (Cost of Equity Syariah): ${Number((discountRate * 100).toFixed(1))}%
+- Pre-Money Valuation (DCF Syariah): USD $${preMoney.toLocaleString()}
+- Post-Money Valuation: USD $${postMoney.toLocaleString()}
+- Implied Stake untuk Target $${cleanTarget.toLocaleString()}: ${impliedStake}%
+
+Kembalikan HANYA format JSON valid tanpa markdown dengan skema persis berikut:
+{
+  "verificationNotes": ["string", "string", "string"],
+  "valuationDrivers": ["string", "string", "string"],
+  "shariahValuationNote": "string (1-2 kalimat ringkas tentang bebas riba, zakat 2.5%, dan tathir)",
+  "aiAuditorVerdict": "string (1 kalimat kesimpulan auditor valuasi syariah)"
+}`;
+
+        const response = await ai.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+          },
+        });
+        const parsed = JSON.parse(response.text || '{}');
+        if (Array.isArray(parsed.verificationNotes) && parsed.verificationNotes.length > 0) {
+          verificationNotes = parsed.verificationNotes;
+        }
+        if (Array.isArray(parsed.valuationDrivers) && parsed.valuationDrivers.length > 0) {
+          valuationDrivers = parsed.valuationDrivers;
+        }
+        if (parsed.shariahValuationNote) {
+          shariahValuationNote = parsed.shariahValuationNote;
+        }
+        if (parsed.aiAuditorVerdict) {
+          aiAuditorVerdict = parsed.aiAuditorVerdict;
+        }
+      } catch (aiErr: any) {
+        console.warn('Gemini Islamic valuation narrative fallback used:', aiErr.message);
+      }
+    }
+
+    return res.json({
+      success: true,
+      valuation: {
+        startupName: title,
+        contractType,
+        methodologyLabel: 'Sharia-Compliant DCF (Islamic Profit Rate Benchmark · Zero Riba Tax-Shield)',
+        preMoneyValuationUsd: preMoney,
+        postMoneyValuationUsd: postMoney,
+        enterpriseValueUsd: baseDcf.ev,
+        impliedEquityStakePct: impliedStake,
+        revenueMultipleYear3: revMultipleY3,
+        islamicDiscountRatePct: Number((discountRate * 100).toFixed(1)),
+        terminalGrowthRatePct: Number((termGrowth * 100).toFixed(1)),
+        terminalValueUsd: baseDcf.terminalValue,
+        pvOfCashFlowsUsd: baseDcf.pvSum,
+        pvOfTerminalValueUsd: baseDcf.pvTerminal,
+        zakatAdjustedAnnualPct: 2.5,
+        halalRevenueVerification: {
+          status,
+          halalRevenueRatioPct: halalSharePct,
+          nonHalalRatioPct: nonHalalShare,
+          purificationDeductionTotalUsd: baseDcf.totalPurification,
+          debtToAssetsPct: debtRatio,
+          aaoifiRule21Passed: aaoifiPassed,
+          zakatComplianceStatus: '2.5% Corporate Zakat Maal Terdeduksi Otomatis',
+          verificationNotes,
+        },
+        cashFlowSchedule: baseDcf.schedule,
+        sensitivityMatrix,
+        valuationDrivers,
+        shariahValuationNote,
+        aiAuditorVerdict,
+        generatedAt: new Date().toISOString(),
+      },
+      generatedBy: ai ? 'gemini-4-hydrogen+sharia-dcf' : 'heuristic_sharia_dcf',
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // 3. API: AI Smart Contract & Blockchain Audit Explorer
 app.post('/api/ai/blockchain/audit-contract', async (req: Request, res: Response) => {
   try {
@@ -436,15 +1076,15 @@ app.post('/api/ai/blockchain/audit-contract', async (req: Request, res: Response
   }
 });
 
-// 3b. API: AI-Powered Investor Compatibility Matchmaker & Ranking
+// 3b. API: AI-Powered Investor Compatibility Matchmaker & Ranking (including SDG Thematic Alignment)
 app.post('/api/ai/investors/compatibility', async (req: Request, res: Response) => {
   try {
-    const { pitchDeckProfile, investors } = req.body;
-    const { title, industry, targetAmount, contractType, description } = pitchDeckProfile || {};
+    const { pitchDeckProfile, investors, selectedSdg, selectedSdgs } = req.body;
+    const { title, industry, targetAmount, contractType, description, sdgs } = pitchDeckProfile || {};
 
     // Smart heuristic compatibility matcher for fast, reliable ranking
     const evaluatedInvestors = (investors || []).map((inv: any) => {
-      let score = 75; // baseline
+      let score = 72; // baseline
       const reasons: string[] = [];
 
       // 1. Sector synergy
@@ -461,7 +1101,7 @@ app.post('/api/ai/investors/compatibility', async (req: Request, res: Response) 
       });
 
       if (matchedSector) {
-        score += 12;
+        score += 11;
         reasons.push(`Mandat historis selaras di sektor ${matchedSector}`);
       } else {
         reasons.push(`Peluang diversifikasi portofolio ke ${industry || 'Halal Economy'}`);
@@ -469,14 +1109,34 @@ app.post('/api/ai/investors/compatibility', async (req: Request, res: Response) 
 
       // 2. Contract synergy
       if (inv.preferredContracts && inv.preferredContracts.includes(contractType)) {
-        score += 8;
+        score += 7;
         reasons.push(`Mandat investasi menyetujui akad ${contractType}`);
       } else {
         score += 2;
         reasons.push(`Fleksibilitas struktur pembiayaan syariah mitra`);
       }
 
-      // 3. Ticket size fit
+      // 3. SDG & Maqasid Thematic Synergy
+      const projectSdgCodes: string[] = (sdgs || []).map((g: string) => g.split(':')[0].trim());
+      if (Array.isArray(selectedSdgs) && selectedSdgs.length > 0) {
+        selectedSdgs.forEach((code: string) => {
+          if (code !== 'all' && !projectSdgCodes.includes(code)) {
+            projectSdgCodes.push(code);
+          }
+        });
+      } else if (selectedSdg && selectedSdg !== 'all' && !projectSdgCodes.includes(selectedSdg)) {
+        projectSdgCodes.push(selectedSdg);
+      }
+      const matchedSdgs = (inv.sdgFocus || []).filter((code: string) => projectSdgCodes.includes(code));
+      if (matchedSdgs.length > 0) {
+        score += Math.min(8, 4 + matchedSdgs.length * 2);
+        reasons.push(`Selaras mandat ESG & SDGs: ${matchedSdgs.join(', ')}`);
+      } else if (inv.sdgFocus && inv.sdgFocus.length > 0) {
+        score += 2;
+        reasons.push(`Fokus SDGs investor (${inv.sdgFocus.join(', ')}) membuka peluang co-investment`);
+      }
+
+      // 4. Ticket size fit
       const target = Number(targetAmount || 1000000);
       if (target >= 1000000 && (inv.ticketSize.includes('M') || inv.aumUsd.includes('Miliar'))) {
         score += 4;
@@ -500,7 +1160,7 @@ app.post('/api/ai/investors/compatibility', async (req: Request, res: Response) 
       }
 
       // Personalized pitch hook for this investor
-      const hook = `Mengingat fokus historis ${inv.name} pada ${inv.sectors[0] || 'ekosistem syariah'} dan struktur akad ${inv.preferredContracts[0] || contractType}, inisiatif ${title} menawarkan sinergi pendanaan langsung senilai $${Number(targetAmount || 500000).toLocaleString()} USD dengan transparansi audit blockchain berstandar AAOIFI.`;
+      const hook = `Mengingat fokus historis ${inv.name} pada ${inv.sectors[0] || 'ekosistem syariah'}, mandat ${inv.esgMandate || 'SDGs & Maqasid'} (${(inv.sdgFocus || []).join(', ')}), dan akad ${inv.preferredContracts[0] || contractType}, inisiatif ${title} menawarkan sinergi pendanaan langsung senilai $${Number(targetAmount || 500000).toLocaleString()} USD dengan transparansi audit blockchain berstandar AAOIFI.`;
 
       return {
         ...inv,

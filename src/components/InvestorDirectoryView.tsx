@@ -21,6 +21,7 @@ import {
   Check
 } from 'lucide-react';
 import { GlobalInvestor, Region, InvestorType, ShariahContractType, PitchDeckData } from '../types';
+import { SDG_CATALOG } from '../data/mockData';
 import { rankInvestorsCompatibilityAI } from '../services/aiService';
 
 interface InvestorDirectoryViewProps {
@@ -41,6 +42,8 @@ export const InvestorDirectoryView: React.FC<InvestorDirectoryViewProps> = ({
   const [selectedRegion, setSelectedRegion] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedContract, setSelectedContract] = useState<string>('all');
+  const [selectedSdgs, setSelectedSdgs] = useState<string[]>([]);
+  const [sdgMatchMode, setSdgMatchMode] = useState<'ANY' | 'ALL'>('ANY');
   const [selectedInvestorForModal, setSelectedInvestorForModal] = useState<GlobalInvestor | null>(null);
   const [isSentPitchSuccess, setIsSentPitchSuccess] = useState(false);
   const [customPitchMessage, setCustomPitchMessage] = useState('');
@@ -60,8 +63,8 @@ export const InvestorDirectoryView: React.FC<InvestorDirectoryViewProps> = ({
     description: 'Infrastruktur listrik surya di 500 atap pesantren untuk menghemat beban operasional dan mendanai beasiswa santri.',
   };
 
-  // Run initial AI Compatibility ranking on mount or when active project changes
-  const runAiCompatibilityAnalysis = async (proj = activeProject) => {
+  // Run initial AI Compatibility ranking on mount or when active project / SDG filter changes
+  const runAiCompatibilityAnalysis = async (proj = activeProject, sdgFilter = selectedSdgs) => {
     setIsAnalyzingCompatibility(true);
     try {
       const ranked = await rankInvestorsCompatibilityAI(
@@ -71,8 +74,10 @@ export const InvestorDirectoryView: React.FC<InvestorDirectoryViewProps> = ({
           targetAmount: proj.targetAmountUsd,
           contractType: proj.contractType,
           description: proj.description || proj.executiveSummary || proj.tagline || '',
+          sdgs: proj.dakwahImpact?.unSdgGoals || [],
         },
-        initialInvestors
+        initialInvestors,
+        sdgFilter
       );
       setInvestorList(ranked);
     } catch (err) {
@@ -83,8 +88,50 @@ export const InvestorDirectoryView: React.FC<InvestorDirectoryViewProps> = ({
   };
 
   useEffect(() => {
-    runAiCompatibilityAnalysis(activeProject);
-  }, [selectedProjectIndex]);
+    runAiCompatibilityAnalysis(activeProject, selectedSdgs);
+  }, [selectedProjectIndex, selectedSdgs]);
+
+  const handleToggleSdg = (code: string) => {
+    if (code === 'all') {
+      setSelectedSdgs([]);
+      return;
+    }
+    setSelectedSdgs((prev) =>
+      prev.includes(code) ? prev.filter((item) => item !== code) : [...prev, code]
+    );
+  };
+
+  const handleResetAllFilters = () => {
+    setSearchTerm('');
+    setSelectedRegion('all');
+    setSelectedType('all');
+    setSelectedContract('all');
+    setSelectedSdgs([]);
+    setMatchFilter('ALL');
+  };
+
+  const hasActiveFilters =
+    searchTerm.trim() !== '' ||
+    selectedRegion !== 'all' ||
+    selectedType !== 'all' ||
+    selectedContract !== 'all' ||
+    selectedSdgs.length > 0 ||
+    matchFilter !== 'ALL';
+
+  const activeGlobalSdgPool =
+    selectedSdgs.length === 0
+      ? 8240
+      : Math.min(
+          8240,
+          selectedSdgs.reduce((acc, code) => {
+            const found = SDG_CATALOG.find((s) => s.code === code);
+            return sdgMatchMode === 'ALL'
+              ? acc === 0
+                ? found?.globalPoolCount || 0
+                : Math.round(Math.min(acc, found?.globalPoolCount || 0) * 0.65)
+              : acc + Math.round((found?.globalPoolCount || 0) * (acc === 0 ? 1 : 0.45));
+          }, 0)
+        );
 
   // Handle opening pitch modal with pre-populated AI hook
   const handleOpenPitchModal = (inv: GlobalInvestor) => {
@@ -109,18 +156,26 @@ export const InvestorDirectoryView: React.FC<InvestorDirectoryViewProps> = ({
       inv.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       inv.headquarters.toLowerCase().includes(searchTerm.toLowerCase()) ||
       inv.sectors.some(s => s.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      inv.sdgFocus?.some(s => s.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (inv.esgMandate || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       inv.description.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesRegion = selectedRegion === 'all' || inv.region === selectedRegion;
     const matchesType = selectedType === 'all' || inv.type === selectedType;
     const matchesContract = selectedContract === 'all' || inv.preferredContracts.includes(selectedContract as ShariahContractType);
+    const matchesSdg =
+      selectedSdgs.length === 0 ||
+      (inv.sdgFocus &&
+        (sdgMatchMode === 'ALL'
+          ? selectedSdgs.every((code) => inv.sdgFocus.includes(code))
+          : selectedSdgs.some((code) => inv.sdgFocus.includes(code))));
 
     const matchesTier = 
       matchFilter === 'ALL' ||
       (matchFilter === 'TIER_1' && (inv.compatibilityScore || 0) >= 92) ||
       (matchFilter === 'TIER_2' && (inv.compatibilityScore || 0) >= 80 && (inv.compatibilityScore || 0) < 92);
 
-    return matchesSearch && matchesRegion && matchesType && matchesContract && matchesTier;
+    return matchesSearch && matchesRegion && matchesType && matchesContract && matchesSdg && matchesTier;
   });
 
   // Apply sorting
@@ -188,7 +243,7 @@ export const InvestorDirectoryView: React.FC<InvestorDirectoryViewProps> = ({
           </div>
 
           <button
-            onClick={() => runAiCompatibilityAnalysis(activeProject)}
+            onClick={() => runAiCompatibilityAnalysis(activeProject, selectedSdgs)}
             disabled={isAnalyzingCompatibility}
             className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-950 flex items-center gap-2 transition disabled:opacity-50"
           >
@@ -329,9 +384,105 @@ export const InvestorDirectoryView: React.FC<InvestorDirectoryViewProps> = ({
           </div>
         </div>
 
+        {/* SDG Thematic Filter & Smart Matchmaking Bar */}
+        <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-slate-200 font-semibold flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Filter Tematik UN SDGs (Jangkauan 8.240 Investor Global):</span>
+            </span>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {selectedSdgs.length > 1 && (
+                <div className="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setSdgMatchMode('ANY')}
+                    className={`px-2 py-0.5 rounded-md transition ${
+                      sdgMatchMode === 'ANY' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Salah Satu SDG
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSdgMatchMode('ALL')}
+                    className={`px-2 py-0.5 rounded-md transition ${
+                      sdgMatchMode === 'ALL' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Semua SDG Terpilih
+                  </button>
+                </div>
+              )}
+
+              {selectedSdgs.length > 0 && (
+                <span className="text-[11px] text-teal-300 font-medium">
+                  Pool Aktif: ~{activeGlobalSdgPool.toLocaleString()} Investor · {selectedSdgs.map((c) => SDG_CATALOG.find((s) => s.code === c)?.title).filter(Boolean).join(', ')}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleToggleSdg('all')}
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition flex items-center gap-1.5 ${
+                selectedSdgs.length === 0
+                  ? 'bg-emerald-600 text-white shadow'
+                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+              }`}
+            >
+              <span>Semua SDGs (8.240)</span>
+            </button>
+            {SDG_CATALOG.map((sdg) => {
+              const isSelected = selectedSdgs.includes(sdg.code);
+              return (
+                <button
+                  key={sdg.code}
+                  type="button"
+                  onClick={() => handleToggleSdg(sdg.code)}
+                  title={`${sdg.code}: ${sdg.title} (${sdg.maqasid})`}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition flex items-center gap-1.5 ${
+                    isSelected
+                      ? 'bg-emerald-600 text-white shadow ring-1 ring-emerald-400/50 font-semibold'
+                      : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-sm shrink-0"
+                    style={{ backgroundColor: sdg.colorHex }}
+                  />
+                  <span>{sdg.code} · {sdg.title}</span>
+                  <span className={`font-mono text-[10px] ${isSelected ? 'text-emerald-100' : 'text-slate-500'}`}>
+                    ({sdg.globalPoolCount.toLocaleString()})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Quick Filter Status */}
-        <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
-          <span>Menampilkan <strong className="text-white">{filteredInvestors.length}</strong> investor terurut berdasarkan <strong>{compatibilitySortOrder === 'compatibility' ? 'Kecocokan AI Terhadap Pitch Deck Anda' : 'Parameter Pilihan'}</strong></span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span>
+              Menampilkan <strong className="text-white">{filteredInvestors.length}</strong> perwakilan sindikat dari{' '}
+              <strong className="text-emerald-400">{activeGlobalSdgPool.toLocaleString()}</strong> investor global{' '}
+              {selectedSdgs.length > 0 ? `(Fokus ${selectedSdgs.join(', ')})` : ''} terurut berdasarkan{' '}
+              <strong>{compatibilitySortOrder === 'compatibility' ? 'Kecocokan AI Terhadap Pitch Deck Anda' : 'Parameter Pilihan'}</strong>
+            </span>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleResetAllFilters}
+                className="text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-2"
+              >
+                Reset Filter
+              </button>
+            )}
+          </div>
           <button
             onClick={() => onNavigateToTab('pitch-deck-ai')}
             className="text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1"
@@ -416,7 +567,7 @@ export const InvestorDirectoryView: React.FC<InvestorDirectoryViewProps> = ({
                   </div>
                 </div>
 
-                {/* Focus Sectors & Preferred Contracts */}
+                {/* Focus Sectors, Preferred Contracts, SDG Focus & ESG Mandate */}
                 <div className="mt-3 space-y-1.5 text-xs text-slate-400">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-[11px] text-slate-500">Sektor:</span>
@@ -434,6 +585,35 @@ export const InvestorDirectoryView: React.FC<InvestorDirectoryViewProps> = ({
                       </span>
                     ))}
                   </div>
+                  {inv.sdgFocus && inv.sdgFocus.length > 0 && (
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[11px] text-slate-500">Fokus SDGs:</span>
+                      {inv.sdgFocus.map((code, idx) => {
+                        const isMatchedSdg = selectedSdgs.includes(code);
+                        return (
+                          <span
+                            key={code}
+                            className={`text-[11px] ${
+                              isMatchedSdg
+                                ? 'text-emerald-300 font-bold underline decoration-emerald-500/70 underline-offset-4'
+                                : 'text-emerald-400/90 font-semibold'
+                            }`}
+                          >
+                            {code}
+                            {idx < inv.sdgFocus.length - 1 ? <span className="text-slate-600 ml-1.5 font-normal">·</span> : ''}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {inv.esgMandate && (
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[11px] text-slate-500">Mandat ESG:</span>
+                      <span className="text-slate-300 text-[11px]">
+                        {inv.esgMandate}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* AI Match Insights Toggle */}
@@ -505,6 +685,26 @@ export const InvestorDirectoryView: React.FC<InvestorDirectoryViewProps> = ({
           );
         })}
       </div>
+
+      {/* Empty State Recovery */}
+      {filteredInvestors.length === 0 && (
+        <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-8 text-center space-y-3">
+          <Globe className="w-8 h-8 text-slate-500 mx-auto" />
+          <h3 className="text-sm font-bold text-white">
+            Tidak ada investor sindikat yang cocok dengan kombinasi filter saat ini
+          </h3>
+          <p className="text-xs text-slate-400 max-w-md mx-auto">
+            Coba ubah mode kecocokan menjadi &ldquo;Salah Satu SDG&rdquo; atau atur ulang filter wilayah, akad, dan tema SDGs untuk menjelajahi kembali 8.240 investor global.
+          </p>
+          <button
+            type="button"
+            onClick={handleResetAllFilters}
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition"
+          >
+            Reset Semua Filter
+          </button>
+        </div>
+      )}
 
       {/* Pitch Submission Modal */}
       {selectedInvestorForModal && (

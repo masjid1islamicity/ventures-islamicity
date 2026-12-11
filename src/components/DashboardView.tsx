@@ -14,7 +14,12 @@ import {
   SlidersHorizontal,
   ChevronRight,
   ExternalLink,
-  Zap
+  Zap,
+  Globe,
+  Leaf,
+  Calculator,
+  Eye,
+  X
 } from 'lucide-react';
 import { PitchDeckData, DonationLiveFeedItem, InvestorPortfolioItem } from '../types';
 import { NisbahProjectionTool } from './NisbahProjectionTool';
@@ -39,6 +44,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 }) => {
   const [selectedSectorFilter, setSelectedSectorFilter] = useState<string>('all');
   const [selectedDonationCategory, setSelectedDonationCategory] = useState<string>('all');
+  const [isInfographicOpen, setIsInfographicOpen] = useState<boolean>(false);
 
   const totalRaisedUsd = projects.reduce((acc, p) => acc + p.currentRaisedUsd, 0);
   const totalTargetUsd = projects.reduce((acc, p) => acc + p.targetAmountUsd, 0);
@@ -306,6 +312,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         </button>
                       </div>
                     </div>
+
+                    {p.dakwahImpact?.unSdgGoals && p.dakwahImpact.unSdgGoals.length > 0 && (
+                      <div className="mt-2 pt-2 border-t border-slate-800/70 flex items-center gap-1.5 text-[11px] text-slate-300">
+                        <Globe className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <span className="text-emerald-400 font-semibold">SDGs &amp; Maqasid Verified:</span>
+                        <span className="truncate">{p.dakwahImpact.unSdgGoals.join(' · ')}</span>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -336,6 +350,100 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <p className="text-slate-400 leading-relaxed">
                   Setiap akad, penerbitan sukuk, dan transaksi di-timestamp pada ledger publik anti-tamper dengan bukti hash SHA-256.
                 </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Holistic Visi Kaffah: Integrasi Maqasid al-Shariah x 17 UN SDGs */}
+          <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950/30 border border-emerald-800/40 rounded-2xl p-5 sm:p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+              <div>
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">
+                  <Leaf className="w-3.5 h-3.5" />
+                  <span>Visi Kaffah: Rahmatan lil &apos;Alamin</span>
+                </div>
+                <h3 className="text-base sm:text-lg font-bold text-white mt-0.5">
+                  Peranan Strategis SDGs &amp; Maqasid al-Shariah di Kaffah Ventures
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Menyatukan kehalalan transaksi fikih dengan dampak sosial dan kelestarian bumi yang terukur bagi 8.000+ investor global.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsInfographicOpen(true)}
+                className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-emerald-300 rounded-xl text-xs font-semibold border border-emerald-800/50 flex items-center gap-1.5 transition shrink-0 self-start sm:self-auto"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Lihat Infografis Lengkap</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+              {/* 5 Strategic Pillars List */}
+              <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="p-3.5 bg-slate-950/70 rounded-xl border border-slate-800">
+                  <span className="font-bold text-emerald-400 block mb-1">1. Validasi Maqasid &amp; Modal ESG</span>
+                  <p className="text-slate-400 leading-relaxed">
+                    Menyelaraskan 5 pilar Maqasid al-Shariah dengan 17 SDGs guna menarik mandat ESG/SRI dari SWF seperti PIF, Mubadala &amp; lembaga global.
+                  </p>
+                </div>
+                <div className="p-3.5 bg-slate-950/70 rounded-xl border border-slate-800">
+                  <span className="font-bold text-teal-400 block mb-1">2. AI Pitch Deck &amp; SDG Mapping</span>
+                  <p className="text-slate-400 leading-relaxed">
+                    AI memetakan kontribusi SDGs secara otomatis ke dalam slide deck beserta KPI dampak UMKM halal, santri, dan emisi karbon.
+                  </p>
+                </div>
+                <div className="p-3.5 bg-slate-950/70 rounded-xl border border-slate-800">
+                  <span className="font-bold text-amber-400 block mb-1">3. Smart Matchmaking Tematik</span>
+                  <p className="text-slate-400 leading-relaxed">
+                    Menjodohkan startup berbasis skor SDG dengan preferensi tematik 8.240 investor di sektor agritech, edutech, dan energi bersih.
+                  </p>
+                </div>
+                <div className="p-3.5 bg-slate-950/70 rounded-xl border border-slate-800">
+                  <span className="font-bold text-purple-400 block mb-1">4. Mitra Multilateral &amp; Tayyib Screening</span>
+                  <p className="text-slate-400 leading-relaxed">
+                    Memperkuat kesiapan kolaborasi bersama IsDB, UNDP, &amp; Badan Wakaf dengan penyaringan etika lingkungan serta tenaga kerja Halal &amp; Tayyib.
+                  </p>
+                </div>
+              </div>
+
+              {/* Interactive Infographic Thumbnail Preview */}
+              <div className="md:col-span-4 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => setIsInfographicOpen(true)}
+                  className="w-full group relative rounded-xl overflow-hidden border border-slate-800 hover:border-emerald-500/60 transition block text-left bg-slate-950"
+                >
+                  <img
+                    src="/assets/aistudio/image_5c818ba1.png"
+                    alt="Infografis Peran SDGs dalam Kaffah Ventures"
+                    className="w-full h-44 object-cover object-top opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition duration-300"
+                  />
+                  <div className="p-2.5 bg-slate-950/90 border-t border-slate-800 flex items-center justify-between text-[11px]">
+                    <span className="text-slate-200 font-semibold">Infografis Peran SDGs</span>
+                    <span className="text-emerald-400 font-medium">Perbesar →</span>
+                  </div>
+                </button>
+
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToTab('pitch-deck-ai')}
+                    className="py-2 px-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg flex items-center justify-center gap-1 transition"
+                  >
+                    <Calculator className="w-3.5 h-3.5" />
+                    <span>AI Impact</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToTab('investors')}
+                    className="py-2 px-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-lg border border-slate-700 flex items-center justify-center gap-1 transition"
+                  >
+                    <Globe className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Filter SDGs</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -468,6 +576,45 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
       </div>
+
+      {/* Infographic Fullscreen Modal */}
+      {isInfographicOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setIsInfographicOpen(false)}
+        >
+          <div
+            className="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-4 sm:p-5 space-y-3 max-h-[92vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h4 className="text-sm sm:text-base font-bold text-white">
+                  Peranan SDGs dalam Mengembangkan Kaffah Ventures
+                </h4>
+                <p className="text-[11px] text-slate-400">
+                  Integrasi Maqasid al-Shariah &amp; Sustainable Development Goals · Menyatukan Modal Syariah dengan Dampak Global
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsInfographicOpen(false)}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
+                aria-label="Tutup Infografis"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+              <img
+                src="/assets/aistudio/image_5c818ba1.png"
+                alt="Peran SDGs dalam Kaffah Ventures"
+                className="w-full h-auto object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

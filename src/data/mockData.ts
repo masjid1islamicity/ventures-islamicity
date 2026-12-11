@@ -7,6 +7,18 @@ import {
   PushNotificationItem 
 } from '../types';
 
+export const SDG_CATALOG = [
+  { code: 'SDG 1', number: 1, title: 'Tanpa Kemiskinan', maqasid: 'Hifz al-Mal & Hifz al-Nafs', colorHex: '#E5243B', globalPoolCount: 1940 },
+  { code: 'SDG 2', number: 2, title: 'Tanpa Kelaparan', maqasid: 'Hifz al-Nafs & Ketahanan Pangan', colorHex: '#DDA63A', globalPoolCount: 1420 },
+  { code: 'SDG 4', number: 4, title: 'Pendidikan Berkualitas', maqasid: 'Hifz al-Aql & Hifz al-Din', colorHex: '#C5192D', globalPoolCount: 2310 },
+  { code: 'SDG 7', number: 7, title: 'Energi Bersih & Terjangkau', maqasid: 'Hifz al-Mal & Kelestarian Bumi', colorHex: '#FCC30B', globalPoolCount: 1860 },
+  { code: 'SDG 8', number: 8, title: 'Pekerjaan Layak & Ekonomi Halal', maqasid: 'Hifz al-Mal & Hifz al-Nasl', colorHex: '#A21942', globalPoolCount: 3120 },
+  { code: 'SDG 9', number: 9, title: 'Industri, Inovasi & Infrastruktur', maqasid: 'Hifz al-Aql & Hifz al-Mal', colorHex: '#FD6925', globalPoolCount: 1790 },
+  { code: 'SDG 12', number: 12, title: 'Konsumsi & Produksi Bertanggung Jawab', maqasid: 'Halal & Tayyib Supply Chain', colorHex: '#BF8B2E', globalPoolCount: 1680 },
+  { code: 'SDG 13', number: 13, title: 'Penanganan Perubahan Iklim', maqasid: 'Khalifah fil Ard (Amanah Bumi)', colorHex: '#3F7E44', globalPoolCount: 1540 },
+  { code: 'SDG 17', number: 17, title: 'Kemitraan Global', maqasid: 'Ukhuwah & Ta\'awun Global', colorHex: '#19486A', globalPoolCount: 2050 },
+];
+
 export const INITIAL_INVESTORS: GlobalInvestor[] = [
   {
     id: 'inv-01',
@@ -23,7 +35,9 @@ export const INITIAL_INVESTORS: GlobalInvestor[] = [
     description: 'Fokus pada pembangunan infrastruktur umat dan venture berteknologi tinggi yang mematuhi 100% prinsip Islamicity Kaffah tanpa kompromi syariah.',
     matchScore: 98,
     contactEmail: 'mandate@alrajhi-heritage.sa',
-    activePortfolioCount: 34
+    activePortfolioCount: 34,
+    sdgFocus: ['SDG 7', 'SDG 4', 'SDG 8', 'SDG 13'],
+    esgMandate: 'ESG & SRI Saudi Vision 2030 · Islamic Impact Fund'
   },
   {
     id: 'inv-02',
@@ -40,7 +54,9 @@ export const INITIAL_INVESTORS: GlobalInvestor[] = [
     description: 'Venture Capital syariah global terkemuka yang mendukung inovasi disrupsi teknologi halal dan akselerasi platform dakwah digital berskala internasional.',
     matchScore: 95,
     contactEmail: 'investments@difv.ae',
-    activePortfolioCount: 48
+    activePortfolioCount: 48,
+    sdgFocus: ['SDG 9', 'SDG 12', 'SDG 4', 'SDG 17'],
+    esgMandate: 'Mubadala & DIFC Sustainable Halal Innovation Mandate'
   },
   {
     id: 'inv-03',
@@ -57,7 +73,9 @@ export const INITIAL_INVESTORS: GlobalInvestor[] = [
     description: 'Pendanaan sukuk hijau dan wakaf produktif skala megaprojek untuk ketahanan pangan syariah dan kemandirian energi pesantren di seluruh ASEAN.',
     matchScore: 94,
     contactEmail: 'sukuk-allocations@khazanah-ummah.gov.my',
-    activePortfolioCount: 62
+    activePortfolioCount: 62,
+    sdgFocus: ['SDG 7', 'SDG 2', 'SDG 13', 'SDG 17'],
+    esgMandate: 'ASEAN Green SRI Sukuk · IsDB Co-Financing Aligned'
   },
   {
     id: 'inv-04',
@@ -74,7 +92,9 @@ export const INITIAL_INVESTORS: GlobalInvestor[] = [
     description: 'Mitra modal ventura syariah terbesar di Indonesia yang berorientasi pada pemberdayaan ekonomi umat, pesantren preneur, dan ekosistem halal kaffah.',
     matchScore: 97,
     contactEmail: 'syndicate@bsiventura.co.id',
-    activePortfolioCount: 52
+    activePortfolioCount: 52,
+    sdgFocus: ['SDG 1', 'SDG 8', 'SDG 2', 'SDG 12'],
+    esgMandate: 'OJK Keuangan Berkelanjutan & Pemberdayaan UMKM Halal'
   },
   {
     id: 'inv-05',
@@ -91,7 +111,9 @@ export const INITIAL_INVESTORS: GlobalInvestor[] = [
     description: 'Badan wakaf abadi global yang mengelola dana abadi untuk riset kecerdasan buatan Islam, digitalisasi manuskrip Al-Quran, dan sekolah Islam terdepan.',
     matchScore: 96,
     contactEmail: 'initiatives@awqaf-qatar.qa',
-    activePortfolioCount: 88
+    activePortfolioCount: 88,
+    sdgFocus: ['SDG 4', 'SDG 1', 'SDG 7', 'SDG 17'],
+    esgMandate: 'UNDP & IsDB Global Waqf Impact Co-Investment'
   },
   {
     id: 'inv-06',
@@ -108,7 +130,9 @@ export const INITIAL_INVESTORS: GlobalInvestor[] = [
     description: 'Sindikat 450+ high-net-worth muslim professionals dan angel investors di London, Frankfurt, dan Zurich yang mencari startup syariah berdampak global.',
     matchScore: 91,
     contactEmail: 'deals@baraka-syndicate.co.uk',
-    activePortfolioCount: 29
+    activePortfolioCount: 29,
+    sdgFocus: ['SDG 8', 'SDG 12', 'SDG 17', 'SDG 1'],
+    esgMandate: 'UK Ethical Finance & UN PRI Compliant'
   },
   {
     id: 'inv-07',
@@ -125,7 +149,9 @@ export const INITIAL_INVESTORS: GlobalInvestor[] = [
     description: 'Menjembatani ekosistem teknologi halal Eropa, Timur Tengah, dan Asia Tengah dengan standardisasi kualitas dan sertifikasi halal digital.',
     matchScore: 92,
     contactEmail: 'partner@istanbulhalal.tr',
-    activePortfolioCount: 22
+    activePortfolioCount: 22,
+    sdgFocus: ['SDG 12', 'SDG 2', 'SDG 9', 'SDG 13'],
+    esgMandate: 'OIC Halal Traceability & Fair Labor Supply Chain'
   },
   {
     id: 'inv-08',
@@ -142,7 +168,9 @@ export const INITIAL_INVESTORS: GlobalInvestor[] = [
     description: 'Komunitas insinyur teknologi senior dan investor muslim Amerika Utara yang mendedikasikan modal dan mentorship untuk startup syariah kaffah berkelas dunia.',
     matchScore: 93,
     contactEmail: 'syndicate@crescentangels.org',
-    activePortfolioCount: 19
+    activePortfolioCount: 19,
+    sdgFocus: ['SDG 4', 'SDG 9', 'SDG 8', 'SDG 17'],
+    esgMandate: 'Tech-for-Good & Ethical AI Governance'
   }
 ];
 

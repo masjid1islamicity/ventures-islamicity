@@ -11,7 +11,8 @@ import {
   Heart, 
   RefreshCw,
   Zap,
-  Award
+  Award,
+  Globe
 } from 'lucide-react';
 import { PitchDeckData, InvestorPortfolioItem } from '../types';
 import { recommendProjectsForPortfolioAI } from '../services/aiService';
@@ -152,6 +153,17 @@ export const AiInvestorMatchmakingWidget: React.FC<AiInvestorMatchmakingWidgetPr
                   <Zap className="w-3.5 h-3.5 text-teal-400 shrink-0" />
                   <span>Dampak Portofolio: {rec.diversificationImpact}</span>
                 </div>
+
+                {/* SDG Impact & Maqasid Verified (Clean Unboxed Typographic Metadata) */}
+                {rec.dakwahImpact?.unSdgGoals && rec.dakwahImpact.unSdgGoals.length > 0 && (
+                  <div className="mt-1.5 text-[11px] text-emerald-300/90 flex items-start gap-1.5">
+                    <Globe className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                    <span>
+                      <strong className="text-emerald-400">SDGs &amp; Maqasid Terverifikasi:</strong>{' '}
+                      {rec.dakwahImpact.unSdgGoals.join(' · ')}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Action Buttons */}

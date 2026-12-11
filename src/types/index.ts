@@ -37,10 +37,69 @@ export interface GlobalInvestor {
   matchScore?: number;
   contactEmail: string;
   activePortfolioCount: number;
+  sdgFocus: string[];
+  esgMandate?: string;
   compatibilityScore?: number;
   compatibilityGrade?: string;
   synergyReasons?: string[];
   recommendedPitchHook?: string;
+}
+
+export interface SdgGoalContribution {
+  sdgCode: string;
+  sdgTitle: string;
+  maqasidPillar: string;
+  contributionScore: number;
+  measurableKpi: string;
+}
+
+export interface AiImpactCalculatorResult {
+  overallImpactScore: number;
+  maqasidScores: {
+    hifzAlDin: number;
+    hifzAlNafs: number;
+    hifzAlAql: number;
+    hifzAlNasl: number;
+    hifzAlMal: number;
+  };
+  primarySdgs: SdgGoalContribution[];
+  halalTayyibScreening: {
+    status: 'HALAL_TAYYIB_VERIFIED' | 'NEEDS_REVIEW';
+    environmentalStewardship: string;
+    laborAndSocialEthics: string;
+    shariahPurity: string;
+  };
+  estimatedOutcomes: {
+    umkmOrBeneficiariesReached: number;
+    carbonOffsetTonsPerYear: number;
+    directJobsCreated: number;
+    zakatAndWaqfMultiplierUsd: number;
+  };
+  multilateralReadiness: string[];
+  kaffahNarrativeSummary: string;
+}
+
+export interface VerifiedSdgBadge {
+  badgeId: string;
+  sdgNumber: number;
+  sdgCode: string;
+  sdgTitle: string;
+  officialColorHex: string;
+  verificationTier: 'GOLD_IMPACT' | 'SILVER_ALIGNED' | 'EMERGING_FIT';
+  alignmentConfidence: number;
+  businessModelEvidence: string;
+  maqasidAlignment: string;
+  verifiedIndicator: string;
+  verificationHash: string;
+}
+
+export interface SdgBadgeAnalysisResult {
+  startupName: string;
+  businessModelSummary: string;
+  overallBadgeTier: string;
+  verifiedAt: string;
+  assignedBadges: VerifiedSdgBadge[];
+  auditorNote: string;
 }
 
 export interface InvestorCompatibilityResult {
@@ -224,3 +283,67 @@ export interface OfflineActionQueueItem {
   createdAt: string;
   synced: boolean;
 }
+
+export interface IslamicValuationInput {
+  title: string;
+  industry: string;
+  targetAmount: number;
+  contractType: ShariahContractType;
+  description: string;
+  initialAnnualRevenueUsd: number;
+  revenueGrowthRatePct: number;
+  netOperatingMarginPct: number;
+  islamicDiscountRatePct: number;
+  terminalGrowthRatePct: number;
+  nonHalalAncillaryPct: number;
+  islamicDebtRatioPct: number;
+}
+
+export interface IslamicDcfYearProjection {
+  year: string;
+  grossRevenueUsd: number;
+  halalVerifiedRevenueUsd: number;
+  zakatAndPurificationUsd: number;
+  islamicFreeCashFlowUsd: number;
+  discountFactor: number;
+  presentValueUsd: number;
+}
+
+export interface HalalRevenueVerification {
+  status: 'HALAL_VERIFIED' | 'PURIFICATION_REQUIRED' | 'NON_COMPLIANT';
+  halalRevenueRatioPct: number;
+  nonHalalRatioPct: number;
+  purificationDeductionTotalUsd: number;
+  debtToAssetsPct: number;
+  aaoifiRule21Passed: boolean;
+  zakatComplianceStatus: string;
+  verificationNotes: string[];
+}
+
+export interface IslamicValuationResult {
+  startupName: string;
+  contractType: ShariahContractType;
+  methodologyLabel: string;
+  preMoneyValuationUsd: number;
+  postMoneyValuationUsd: number;
+  enterpriseValueUsd: number;
+  impliedEquityStakePct: number;
+  revenueMultipleYear3: number;
+  islamicDiscountRatePct: number;
+  terminalGrowthRatePct: number;
+  terminalValueUsd: number;
+  pvOfCashFlowsUsd: number;
+  pvOfTerminalValueUsd: number;
+  zakatAdjustedAnnualPct: number;
+  halalRevenueVerification: HalalRevenueVerification;
+  cashFlowSchedule: IslamicDcfYearProjection[];
+  sensitivityMatrix: {
+    discountRatePct: number;
+    values: { growthRatePct: number; valuationUsd: number }[];
+  }[];
+  valuationDrivers: string[];
+  shariahValuationNote: string;
+  aiAuditorVerdict: string;
+  generatedAt: string;
+}
+
