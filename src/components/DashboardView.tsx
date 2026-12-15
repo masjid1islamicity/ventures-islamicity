@@ -24,6 +24,7 @@ import {
 import { PitchDeckData, DonationLiveFeedItem, InvestorPortfolioItem } from '../types';
 import { NisbahProjectionTool } from './NisbahProjectionTool';
 import { AiInvestorMatchmakingWidget } from './AiInvestorMatchmakingWidget';
+import { SukukYieldSimulator } from './SukukYieldSimulator';
 
 interface DashboardViewProps {
   projects: PitchDeckData[];
@@ -199,6 +200,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           onNavigateToTab('pitch-deck-ai');
         }}
         onOpenPaymentModal={() => onOpenPaymentModal()}
+      />
+
+      {/* Interactive Sukuk Yield Simulator (Quarterly Islamic Bond Projections) */}
+      <SukukYieldSimulator
+        onOpenPaymentModal={() => onOpenPaymentModal()}
+        onNavigateToTab={onNavigateToTab}
       />
 
       {/* Real-time Donation & Funding Progress Breakdown Section */}

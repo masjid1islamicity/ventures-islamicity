@@ -13,6 +13,8 @@ import { InvestorPortfolioView } from './components/InvestorPortfolioView';
 import { PaymentModal } from './components/PaymentModal';
 import { OfflineSyncDrawer } from './components/OfflineSyncDrawer';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { AiAssistantWorkerDrawer } from './components/AiAssistantWorkerDrawer';
+import { Bot } from 'lucide-react';
 
 import { 
   INITIAL_INVESTORS, 
@@ -57,6 +59,7 @@ export default function App() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [selectedProjectForPayment, setSelectedProjectForPayment] = useState<PitchDeckData | null>(null);
   const [isOfflineDrawerOpen, setIsOfflineDrawerOpen] = useState(false);
+  const [isAiWorkerOpen, setIsAiWorkerOpen] = useState(false);
 
   // Initialize online detector & offline queue
   useEffect(() => {
@@ -287,6 +290,7 @@ export default function App() {
         markAllNotificationsRead={markAllNotificationsRead}
         onOpenPaymentModal={() => handleOpenPayment()}
         onOpenOfflineDrawer={() => setIsOfflineDrawerOpen(true)}
+        onOpenAiWorker={() => setIsAiWorkerOpen(true)}
         offlineQueueCount={offlineQueue.length}
         liveDonations={liveDonations}
       />
@@ -365,6 +369,31 @@ export default function App() {
         setIsOnline={setIsOnline}
         offlineQueue={offlineQueue}
         onTriggerSync={triggerAutoSync}
+      />
+
+      {/* Floating AI Assistant Worker Launcher */}
+      {!isAiWorkerOpen && (
+        <button
+          type="button"
+          onClick={() => setIsAiWorkerOpen(true)}
+          className="fixed bottom-20 md:bottom-6 right-5 z-40 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl shadow-xl shadow-emerald-950/60 font-bold text-xs flex items-center gap-2 transition hover:scale-[1.03] whitespace-nowrap"
+          aria-label="Buka Asisten Worker AI Kaffah"
+        >
+          <Bot className="w-4 h-4" />
+          <span>Asisten Worker AI</span>
+        </button>
+      )}
+
+      {/* Kaffah AI Assistant Worker Slide-Over Studio */}
+      <AiAssistantWorkerDrawer
+        isOpen={isAiWorkerOpen}
+        onClose={() => setIsAiWorkerOpen(false)}
+        activeTab={activeTab}
+        onNavigateToTab={setActiveTab}
+        projects={projects}
+        investors={investors}
+        portfolioItems={portfolioItems}
+        isOnline={isOnline}
       />
 
       {/* Mobile Bottom Dock Navigation */}

@@ -347,3 +347,59 @@ export interface IslamicValuationResult {
   generatedAt: string;
 }
 
+export type AssistantWorkerRole =
+  | 'PITCH_ARCHITECT'
+  | 'INVESTOR_OUTREACH'
+  | 'SDG_STRATEGIST'
+  | 'SHARIAH_FINANCIAL_AUDITOR';
+
+export interface AssistantWorkerDeliverable {
+  title: string;
+  workerRoleLabel: string;
+  checklistSteps: { id: string; label: string; completed: boolean }[];
+  draftArtifactTitle: string;
+  draftArtifact: string;
+  recommendedInvestors?: { name: string; region: string; contract: string; reason: string }[];
+  suggestedTab?: 'dashboard' | 'investors' | 'pitch-deck-ai' | 'blockchain' | 'portfolio';
+  suggestedActionLabel?: string;
+}
+
+export interface AssistantWorkerMessage {
+  id: string;
+  sender: 'user' | 'worker';
+  role?: AssistantWorkerRole;
+  content: string;
+  timestamp: string;
+  deliverable?: AssistantWorkerDeliverable;
+  generatedBy?: string;
+}
+
+export interface AssistantWorkerExecuteInput {
+  taskPrompt: string;
+  workerRole: AssistantWorkerRole;
+  activeTab: string;
+  selectedProject?: {
+    title: string;
+    industry: string;
+    contractType: string;
+    targetAmountUsd: number;
+    currentRaisedUsd: number;
+    expectedAnnualReturn: string;
+    unSdgGoals?: string[];
+  };
+  topInvestors?: {
+    name: string;
+    type: string;
+    region: string;
+    sectors: string[];
+    preferredContracts: string[];
+    sdgFocus: string[];
+  }[];
+  portfolioSummary?: {
+    totalInvestedUsd: number;
+    activeProjectsCount: number;
+  };
+  conversationHistory?: { sender: 'user' | 'worker'; content: string }[];
+}
+
+

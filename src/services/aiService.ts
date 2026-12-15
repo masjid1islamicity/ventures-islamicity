@@ -1,4 +1,4 @@
-import { ShariahContractType, ShariahVettingReport, AuditCertificate, PitchHealthScore, AiImpactCalculatorResult, SdgBadgeAnalysisResult, IslamicValuationInput, IslamicValuationResult } from '../types';
+import { ShariahContractType, ShariahVettingReport, AuditCertificate, PitchHealthScore, AiImpactCalculatorResult, SdgBadgeAnalysisResult, IslamicValuationInput, IslamicValuationResult, AssistantWorkerExecuteInput, AssistantWorkerDeliverable } from '../types';
 
 export interface GeneratePitchDeckInput {
   title: string;
@@ -682,4 +682,64 @@ export async function calculateIslamicValuationAI(
     };
   }
 }
+
+export async function executeAssistantWorkerAI(
+  input: AssistantWorkerExecuteInput
+): Promise<{ reply: string; deliverable: AssistantWorkerDeliverable; generatedBy: string }> {
+  try {
+    const res = await fetch('/api/ai/assistant-worker/execute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    const data = await res.json();
+    if (data.success && data.reply && data.deliverable) {
+      return {
+        reply: data.reply,
+        deliverable: data.deliverable,
+        generatedBy: data.generatedBy || 'gemini-4-hydrogen',
+      };
+    }
+    throw new Error(data.error || 'Gagal menjalankan AI Assistant Worker');
+  } catch (err: any) {
+    console.warn('API error, running local offline AI Worker:', err.message);
+    const projName = input.selectedProject?.title || 'Al-Qalam: Global Islamic EduTech AI Platform';
+    const projContract = input.selectedProject?.contractType || 'Mudharabah';
+    const projTarget = Number(input.selectedProject?.targetAmountUsd || 1500000);
+    const topInv = (input.topInvestors || []).slice(0, 3);
+
+    const roleTabMap: Record<string, { label: string; tab: AssistantWorkerDeliverable['suggestedTab']; action: string }> = {
+      PITCH_ARCHITECT: { label: 'Arsitek Pitch Deck & Akad Syariah', tab: 'pitch-deck-ai', action: 'Buka Pitch Deck AI' },
+      INVESTOR_OUTREACH: { label: 'Worker Sindikasi 8.240 Investor Global', tab: 'investors', action: 'Buka Direktori 8K Investor' },
+      SDG_STRATEGIST: { label: 'Ahli Strategi UN SDGs & Maqasid', tab: 'pitch-deck-ai', action: 'Buka Lencana SDGs' },
+      SHARIAH_FINANCIAL_AUDITOR: { label: 'Auditor Syariah AAOIFI & Valuasi DCF', tab: 'blockchain', action: 'Lihat Audit Blockchain' },
+    };
+    const meta = roleTabMap[input.workerRole] || roleTabMap.PITCH_ARCHITECT;
+
+    return {
+      reply: `Tugas "${input.taskPrompt.slice(0, 60)}" untuk ${projName} telah diproses melalui mode lokal offline Kaffah Worker.`,
+      deliverable: {
+        title: `Hasil Kerja ${meta.label} (${projName})`,
+        workerRoleLabel: meta.label,
+        checklistSteps: [
+          { id: 'off-1', label: 'Review narasi Pitch Deck & kepatuhan AAOIFI No. 21', completed: false },
+          { id: 'off-2', label: `Sinkronkan proyeksi akad ${projContract} dan Lencana UN SDGs`, completed: false },
+          { id: 'off-3', label: 'Ekspor Laporan PDF untuk dikirim ke jaringan 8.240 investor global', completed: false },
+        ],
+        draftArtifactTitle: 'Draf Dokumen Eksekutif (Offline Mode)',
+        draftArtifact: `PROPOSAL EKSEKUTIF — ${projName}\nSektor: ${input.selectedProject?.industry || 'Ekonomi Halal'}\nAkad: ${projContract} | Target: USD $${projTarget.toLocaleString()}\n\nRingkasan Aksi:\n1. Pastikan rasio pendapatan non-halal < 5% & Zakat Perusahaan 2.5% aktif.\n2. Lampirkan sertifikat audit blockchain dan metrik SDGs (${(input.selectedProject?.unSdgGoals || ['SDG 4', 'SDG 8']).join(', ')}).`,
+        recommendedInvestors: topInv.map((inv) => ({
+          name: inv.name,
+          region: inv.region,
+          contract: inv.preferredContracts[0] || projContract,
+          reason: `Mandat historis di sektor ${inv.sectors[0] || 'Ekonomi Syariah'}`,
+        })),
+        suggestedTab: meta.tab,
+        suggestedActionLabel: meta.action,
+      },
+      generatedBy: 'offline_worker_engine',
+    };
+  }
+}
+
 

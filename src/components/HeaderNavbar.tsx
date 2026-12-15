@@ -13,7 +13,8 @@ import {
   X,
   FileText,
   Blocks,
-  Smartphone
+  Smartphone,
+  Bot
 } from 'lucide-react';
 import { PushNotificationItem, DonationLiveFeedItem } from '../types';
 
@@ -26,6 +27,7 @@ interface HeaderNavbarProps {
   markAllNotificationsRead: () => void;
   onOpenPaymentModal: () => void;
   onOpenOfflineDrawer: () => void;
+  onOpenAiWorker?: () => void;
   offlineQueueCount: number;
   liveDonations: DonationLiveFeedItem[];
 }
@@ -39,6 +41,7 @@ export const HeaderNavbar: React.FC<HeaderNavbarProps> = ({
   markAllNotificationsRead,
   onOpenPaymentModal,
   onOpenOfflineDrawer,
+  onOpenAiWorker,
   offlineQueueCount,
   liveDonations,
 }) => {
@@ -271,10 +274,22 @@ export const HeaderNavbar: React.FC<HeaderNavbarProps> = ({
               )}
             </div>
 
+            {/* AI Assistant Worker Trigger */}
+            {onOpenAiWorker && (
+              <button
+                type="button"
+                onClick={onOpenAiWorker}
+                className="hidden sm:flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border border-emerald-700/60 text-emerald-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap shrink-0"
+              >
+                <Bot className="w-4 h-4 text-emerald-400" />
+                <span>AI Worker</span>
+              </button>
+            )}
+
             {/* Quick Action Button: Donasi / Investasi Cepat */}
             <button
               onClick={onOpenPaymentModal}
-              className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-md shadow-emerald-900/30 transition-all hover:scale-[1.02]"
+              className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-md shadow-emerald-900/30 transition-all hover:scale-[1.02] whitespace-nowrap shrink-0"
             >
               <Coins className="w-4 h-4" />
               <span>Investasi & Donasi</span>

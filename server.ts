@@ -1251,6 +1251,240 @@ app.post('/api/ai/matchmaking/portfolio-recommendations', async (req: Request, r
   }
 });
 
+// 3d. API: Kaffah AI Virtual Assistant Worker (Autonomous Execution across Pitch Deck, 8K Investors, SDGs & Shariah Audit)
+app.post('/api/ai/assistant-worker/execute', async (req: Request, res: Response) => {
+  try {
+    const {
+      taskPrompt = '',
+      workerRole = 'PITCH_ARCHITECT',
+      activeTab = 'dashboard',
+      selectedProject,
+      topInvestors = [],
+      portfolioSummary,
+      conversationHistory = [],
+    } = req.body || {};
+
+    const roleMeta: Record<string, { label: string; suggestedTab: string; suggestedActionLabel: string }> = {
+      PITCH_ARCHITECT: {
+        label: 'Arsitek Pitch Deck & Akad Syariah',
+        suggestedTab: 'pitch-deck-ai',
+        suggestedActionLabel: 'Buka Pitch Deck AI',
+      },
+      INVESTOR_OUTREACH: {
+        label: 'Worker Sindikasi 8.240 Investor Global',
+        suggestedTab: 'investors',
+        suggestedActionLabel: 'Buka Direktori 8K Investor',
+      },
+      SDG_STRATEGIST: {
+        label: 'Ahli Strategi UN SDGs & Maqasid',
+        suggestedTab: 'pitch-deck-ai',
+        suggestedActionLabel: 'Buka Lencana & Kalkulator SDGs',
+      },
+      SHARIAH_FINANCIAL_AUDITOR: {
+        label: 'Auditor Syariah AAOIFI & Valuasi DCF',
+        suggestedTab: 'blockchain',
+        suggestedActionLabel: 'Lihat Audit Blockchain',
+      },
+    };
+
+    const meta = roleMeta[workerRole] || roleMeta.PITCH_ARCHITECT;
+    const projName = selectedProject?.title || 'Al-Qalam: Global Islamic EduTech AI Platform';
+    const projContract = selectedProject?.contractType || 'Mudharabah';
+    const projIndustry = selectedProject?.industry || 'Ekonomi Halal & Teknologi Dakwah';
+    const projTarget = Number(selectedProject?.targetAmountUsd || 1500000);
+    const invList = (topInvestors || []).slice(0, 3);
+
+    const buildFallbackWorkerResult = () => {
+      const matchedInvestors = invList.map((inv: any) => ({
+        name: inv.name,
+        region: inv.region,
+        contract: (inv.preferredContracts && inv.preferredContracts[0]) || projContract,
+        reason: `Fokus sektor ${(inv.sectors && inv.sectors[0]) || projIndustry} & mandat ${(inv.sdgFocus || ['SDG 8']).join(', ')}`,
+      }));
+
+      let reply = '';
+      let deliverableTitle = '';
+      let draftArtifactTitle = '';
+      let draftArtifact = '';
+      let checklistSteps: { id: string; label: string; completed: boolean }[] = [];
+
+      if (workerRole === 'INVESTOR_OUTREACH') {
+        reply = `Tugas outreach sindikasi untuk "${projName}" selesai dieksekusi. Saya telah menyaring ${matchedInvestors.length || 3} mitra prioritas dari 8.240 investor global yang paling selaras dengan akad ${projContract} dan menyiapkan draf memo penawaran siap kirim.`;
+        deliverableTitle = `Paket Penawaran Sindikasi Investor Global (${projName})`;
+        draftArtifactTitle = 'Draft Executive Outreach Brief (Siap Kirim ke Family Office & SWF)';
+        draftArtifact = `Assalamu'alaikum Warahmatullahi Wabarakatuh,\n\nKepada Yth. Komite Investasi ${matchedInvestors[0]?.name || 'Global Islamic Capital Partners'},\n\nKami mengundang institusi Anda untuk berpartisipasi dalam putaran pendanaan "${projName}" (${projIndustry}) senilai USD $${projTarget.toLocaleString()} menggunakan struktur akad ${projContract} yang telah lolos skrining AAOIFI Standard No. 21 & audit blockchain.\n\nSorotan Utama:\n1. Kemurnian Pendapatan Halal 100% (bebas riba, gharar, maysir) & pemotongan Zakat Maal 2.5% otomatis.\n2. Proyeksi imbal hasil kompetitif ${selectedProject?.expectedAnnualReturn || '12.5% - 16.5% p.a.'} dengan transparansi distribusi via smart contract.\n3. Terverifikasi Lencana UN SDGs (${(selectedProject?.unSdgGoals || ['SDG 4', 'SDG 8']).join(', ')}) dan pilar Maqasid al-Shariah.\n\nKami siap menjadwalkan sesi paparan 20 menit serta mengirimkan Laporan PDF Pitch Deck & Audit Syariah lengkap.\n\nWassalamu'alaikum Warahmatullahi Wabarakatuh.`;
+        checklistSteps = [
+          { id: 'w-1', label: 'Export Laporan PDF Pitch Deck + Lencana SDGs + Sertifikat Syariah', completed: false },
+          { id: 'w-2', label: `Kirim memo personal ke ${matchedInvestors[0]?.name || 'investor Tier-1 GCC'}`, completed: false },
+          { id: 'w-3', label: 'Siapkan ruang data audit blockchain & jadwal call due diligence', completed: false },
+        ];
+      } else if (workerRole === 'SDG_STRATEGIST') {
+        reply = `Pemetaan dampak SDGs dan Maqasid al-Shariah untuk "${projName}" berhasil disusun. Saya telah merumuskan narasi keselarasan agar menarik bagi dana wakaf global, Islamic Development Bank (IsDB), dan investor berwawasan ESG.`;
+        deliverableTitle = `Rencana Dampak Maqasid × UN SDGs (${projName})`;
+        draftArtifactTitle = 'Memo Kesiapan Kemitraan Multilateral (IsDB, UNDP & Awqaf)';
+        draftArtifact = `RINGKASAN DAMPAK KAFFAH — ${projName}\n• Sektor: ${projIndustry} | Akad: ${projContract}\n• Pilar Maqasid Utama: Hifz al-Din, Hifz al-Aql & Hifz al-Mal\n• Kontribusi UN SDGs Terverifikasi: ${(selectedProject?.unSdgGoals || ['SDG 1', 'SDG 4', 'SDG 8']).join(' · ')}\n• Standar Etika: Halal & Tayyib (bebas riba, upah adil, emisi rendah, multiplier Zakat/Wakaf 14.5% dari nilai dana).\n• Rekomendasi Langkah: Gunakan fitur Generator Lencana SDGs pada menu Pitch Deck AI lalu lampirkan pada proposal IsDB Co-Financing.`;
+        checklistSteps = [
+          { id: 'w-1', label: 'Terbitkan & sematkan Lencana Resmi UN SDGs pada Slide 01 & 09', completed: false },
+          { id: 'w-2', label: 'Jalankan simulasi AI Impact Calculator untuk validasi metrik penerima manfaat', completed: false },
+          { id: 'w-3', label: 'Ekspor Laporan PDF untuk pengajuan hibah/co-financing IsDB & Awqaf', completed: false },
+        ];
+      } else if (workerRole === 'SHARIAH_FINANCIAL_AUDITOR') {
+        reply = `Pemeriksaan tata kelola syariah dan struktur valuasi DCF untuk "${projName}" telah rampung. Seluruh parameter telah diselaraskan dengan standar AAOIFI No. 21, Fatwa DSN-MUI, dan bebas beban bunga ribawi.`;
+        deliverableTitle = `Checklist Audit Syariah AAOIFI & Valuasi DCF (${projName})`;
+        draftArtifactTitle = 'Klausul Tata Kelola Keuangan Syariah & Pemurnian (Tathir)';
+        draftArtifact = `DOKUMEN KEPATUHAN KEUANGAN SYARIAH — ${projName}\n1. Akad Utama: ${projContract} dengan pembagian nisbah transparan berbasis laba riil (profit & loss sharing).\n2. Skrining Keuangan AAOIFI No. 21: Pendapatan non-halal wajib < 5% (target 0.00%) dan utang berbasis bunga < 30%.\n3. Valuasi DCF Syariah: Menggunakan Islamic Profit Rate Benchmark (IPRB) sektor riil tanpa tax-shield bunga utang.\n4. Mekanisme Ta'widh & Zakat: Seluruh denda keterlambatan dan dana tathir disalurkan ke Qardhul Hasan; pemotongan Zakat Perusahaan 2.5% otomatis tercatat di ledger blockchain.`;
+        checklistSteps = [
+          { id: 'w-1', label: 'Verifikasi rasio non-halal (<5%) & utang ribawi (<30%) di tab Valuasi DCF Syariah', completed: false },
+          { id: 'w-2', label: 'Catat hash sertifikat audit ke rantai blok pada tab Audit Blockchain', completed: false },
+          { id: 'w-3', label: 'Sematkan ringkasan DCF Syariah ke Slide 06 Pitch Deck', completed: false },
+        ];
+      } else {
+        reply = `Saya telah meninjau konteks "${projName}" (target $${projTarget.toLocaleString()} via akad ${projContract}) dan menyusun rencana eksekusi prioritas untuk meningkatkan skor kesiapan investor serta mempercepat penutupan pendanaan.`;
+        deliverableTitle = `Rencana Aksi Akselerasi Pitch Deck & Pendanaan (${projName})`;
+        draftArtifactTitle = 'Roadmap Eksekusi 30 Hari Kaffah Ventures';
+        draftArtifact = `ROADMAP EKSEKUSI 30 HARI — ${projName}\n[Minggu 1] Optimasi Pitch Health Score >= 94/100: Terapkan klausul Ta'widh DSN-MUI & cadangan risiko Tabarru'.\n[Minggu 2] Validasi Dampak & Valuasi: Terbitkan Lencana UN SDGs resmi dan jalankan Valuasi DCF Syariah untuk slide 06 & 09.\n[Minggu 3] Audit Blockchain & Ekspor PDF: Kunci sertifikat SHA-256 dan ekspor laporan PDF A4 lengkap.\n[Minggu 4] Outreach 8.240 Investor: Filter direktori berdasarkan akad ${projContract} + fokus SDGs dan kirim memo ke Top 15 Family Office GCC & ASEAN.`;
+        checklistSteps = [
+          { id: 'w-1', label: 'Jalankan Re-evaluasi AI pada Pitch Health Score & terapkan saran prioritas tinggi', completed: false },
+          { id: 'w-2', label: 'Validasi Valuasi DCF Syariah & sematkan Lencana SDGs ke Slide Deck', completed: false },
+          { id: 'w-3', label: 'Lakukan pencocokan 8.240 Investor Global berdasarkan filter SDGs', completed: false },
+        ];
+      }
+
+      return {
+        reply,
+        deliverable: {
+          title: deliverableTitle,
+          workerRoleLabel: meta.label,
+          checklistSteps,
+          draftArtifactTitle,
+          draftArtifact,
+          recommendedInvestors: matchedInvestors,
+          suggestedTab: meta.suggestedTab,
+          suggestedActionLabel: meta.suggestedActionLabel,
+        },
+      };
+    };
+
+    if (!ai) {
+      return res.json({
+        success: true,
+        ...buildFallbackWorkerResult(),
+        generatedBy: 'heuristic_worker_engine',
+      });
+    }
+
+    const historyText = (conversationHistory || [])
+      .slice(-6)
+      .map((m: any) => `${m.sender === 'user' ? 'Pengguna' : 'AI Worker'}: ${m.content}`)
+      .join('\n');
+
+    const investorContext = invList
+      .map(
+        (i: any) =>
+          `- ${i.name} (${i.region} | Tipe: ${i.type} | Sektor: ${(i.sectors || []).join(', ')} | Akad: ${(i.preferredContracts || []).join(', ')} | SDGs: ${(i.sdgFocus || []).join(', ')})`
+      )
+      .join('\n');
+
+    const prompt = `Anda adalah "Kaffah AI Assistant Worker", pekerja asisten otonom profesional berdaya tinggi untuk superaplikasi **Kaffah Ventures (AI Pitch Deck & 8.000+ Global Islamic Investors)**.
+Anda tidak sekadar mengobrol—Anda mengeksekusi tugas nyata secara terstruktur, patuh Syariah Kaffah (bebas riba, gharar, maysir; standar AAOIFI No. 21 & DSN-MUI), selaras Maqasid al-Shariah & 17 UN SDGs, dan siap pakai untuk pendanaan global.
+
+Peran Aktif Worker: ${meta.label} (${workerRole})
+Halaman Aktif Pengguna: ${activeTab}
+Proyek Terpilih:
+- Nama: ${projName}
+- Sektor: ${projIndustry}
+- Akad: ${projContract}
+- Target Dana: USD $${projTarget.toLocaleString()} (Terkumpul: USD $${Number(selectedProject?.currentRaisedUsd || 0).toLocaleString()})
+- Estimasi Imbal Hasil: ${selectedProject?.expectedAnnualReturn || '12.5% - 16.5% p.a.'}
+- Fokus SDGs: ${(selectedProject?.unSdgGoals || ['SDG 4', 'SDG 8']).join(', ')}
+
+Ringkasan Portofolio Pengguna: ${portfolioSummary ? `$${Number(portfolioSummary.totalInvestedUsd || 0).toLocaleString()} di ${portfolioSummary.activeProjectsCount} proyek` : 'Investor & Founder Aktif'}
+
+Sampel Investor Global Teratas di Direktori:
+${investorContext || '- Al-Rajhi Capital Riyadh, Dubai Islamic Capital, Khazanah Nasional Syariah'}
+
+Riwayat Percakapan Terakhir:
+${historyText || '(Sesi baru)'}
+
+Instruksi Tugas Terbaru dari Pengguna:
+"${taskPrompt}"
+
+Kembalikan HANYA JSON valid (tanpa markdown code fence) dengan skema persis berikut (dalam bahasa Indonesia profesional):
+{
+  "reply": "Penjelasan ringkas 2-3 kalimat tentang hasil eksekusi tugas Anda dan nilai strategisnya.",
+  "deliverable": {
+    "title": "Judul hasil kerja terstruktur (mis. Memo Sindikasi / Audit Syariah / Roadmap)",
+    "workerRoleLabel": "${meta.label}",
+    "checklistSteps": [
+      { "id": "step-1", "label": "Langkah eksekusi konkret 1", "completed": false },
+      { "id": "step-2", "label": "Langkah eksekusi konkret 2", "completed": false },
+      { "id": "step-3", "label": "Langkah eksekusi konkret 3", "completed": false }
+    ],
+    "draftArtifactTitle": "Judul dokumen / draf siap salin",
+    "draftArtifact": "Isi draf dokumen, email outreach, klausul akad, atau rencana aksi lengkap dan siap pakai.",
+    "recommendedInvestors": [
+      { "name": "Nama Investor dari konteks", "region": "Wilayah", "contract": "Akad cocok", "reason": "Alasan sinergi 1 kalimat" }
+    ],
+    "suggestedTab": "${meta.suggestedTab}",
+    "suggestedActionLabel": "${meta.suggestedActionLabel}"
+  }
+}`;
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+      },
+    });
+
+    const parsed = JSON.parse(response.text || '{}');
+    if (!parsed.reply || !parsed.deliverable) {
+      return res.json({
+        success: true,
+        ...buildFallbackWorkerResult(),
+        generatedBy: 'heuristic_worker_fallback',
+      });
+    }
+
+    return res.json({
+      success: true,
+      reply: parsed.reply,
+      deliverable: parsed.deliverable,
+      generatedBy: 'gemini-4-hydrogen',
+    });
+  } catch (err: any) {
+    console.warn('Gemini assistant-worker error, using fallback:', err.message);
+    const { workerRole = 'PITCH_ARCHITECT', selectedProject, topInvestors = [] } = req.body || {};
+    const projName = selectedProject?.title || 'Inisiatif Syariah Kaffah';
+    const projContract = selectedProject?.contractType || 'Mudharabah';
+    return res.json({
+      success: true,
+      reply: `Tugas untuk "${projName}" telah disusun menggunakan mode ketahanan lokal agar Anda tetap produktif.`,
+      deliverable: {
+        title: `Hasil Kerja Worker (${projName})`,
+        workerRoleLabel: workerRole === 'INVESTOR_OUTREACH' ? 'Worker Sindikasi 8.240 Investor' : 'Kaffah AI Assistant Worker',
+        checklistSteps: [
+          { id: 'fb-1', label: 'Tinjau skor kepatuhan syariah & sematkan lencana UN SDGs', completed: false },
+          { id: 'fb-2', label: 'Lakukan ekspor laporan PDF untuk bahan paparan investor', completed: false },
+          { id: 'fb-3', label: `Hubungi mitra investor yang mendukung akad ${projContract}`, completed: false },
+        ],
+        draftArtifactTitle: 'Ringkasan Eksekutif Siap Kirim',
+        draftArtifact: `Inisiatif: ${projName}\nAkad Syariah: ${projContract}\nTarget Dana: USD $${Number(selectedProject?.targetAmountUsd || 1500000).toLocaleString()}\nKepatuhan: Standar AAOIFI No. 21 & Audit Blockchain Kaffah Ventures.`,
+        recommendedInvestors: (topInvestors || []).slice(0, 2).map((i: any) => ({
+          name: i.name,
+          region: i.region,
+          contract: projContract,
+          reason: `Mandat sektor ${(i.sectors && i.sectors[0]) || 'Ekonomi Syariah'}`,
+        })),
+        suggestedTab: 'pitch-deck-ai',
+        suggestedActionLabel: 'Buka Pitch Deck AI',
+      },
+      generatedBy: 'offline_worker_fallback',
+    });
+  }
+});
+
 // 4. API: 8,000 Global Islamic Investors Real-time Statistics
 app.get('/api/investors/stats', (_req: Request, res: Response) => {
   res.json({
